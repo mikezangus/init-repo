@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-PREFIX=${PREFIX:-/usr/local}
+PREFIX=${PREFIX:-$HOME/.local}
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 INSTALL_BIN_DIR=${PREFIX}/bin
 INSTALL_SHARE_DIR=${PREFIX}/share/repo-init
