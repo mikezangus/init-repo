@@ -1,0 +1,148 @@
+#!/bin/sh
+set -eu
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+TEMPLATE_ROOT=${REPO_TEMPLATE_ROOT:-"$SCRIPT_DIR/../share/repo-init"}
+
+main() {
+    if [ "$#" -ne 0 ]; then
+        printf '%s\n' 'repo-init: this command does not accept arguments' >&2
+        exit 1
+    fi
+
+    repo_init
+}
+
+repo_init() {
+    require_command git
+
+    cwd=$(pwd)
+    repo_root=$(detect_repo_root)
+    git_initialized=0
+
+    if [ -z "$repo_root" ]; then
+        git init
+        git_initialized=1
+        repo_root=$cwd
+    fi
+
+    if [ "$repo_root" != "$cwd" ]; then
+        printf '%s\n' "repo-init: run this command from the repository root: working directory is $cwd; repository root is $repo_root" >&2
+        exit 1
+    fi
+
+    branch_name=$(detect_branch_name)
+    hooks_path=$(git config --get core.hooksPath || true)
+    if [ -n "$hooks_path" ] && [ "$hooks_path" != ".githooks" ]; then
+        printf '%s\n' "repo-init: git hooks path is not .githooks: $hooks_path" >&2
+        exit 1
+    fi
+
+    require_template_root
+    mkdir -p .githooks
+
+    wrote_any=0
+    install_template ".gitattributes" ".gitattributes" && wrote_any=1
+    install_template ".gitignore" ".gitignore" && wrote_any=1
+    install_template ".githooks/commit-msg" ".githooks/commit-msg" && wrote_any=1
+    install_template ".githooks/pre-commit" ".githooks/pre-commit" && wrote_any=1
+    install_template ".githooks/pre-push" ".githooks/pre-push" && wrote_any=1
+    install_primary_branch "$branch_name" && wrote_any=1
+    install_template "Makefile" "Makefile" && wrote_any=1
+
+    if [ "$hooks_path" != ".githooks" ]; then
+        git config core.hooksPath .githooks
+        printf '%s\n' 'configured git hooks path: .githooks'
+    fi
+
+    if [ "$git_initialized" -eq 1 ]; then
+        printf '%s\n' 'initialized git repository'
+    fi
+    if [ "$wrote_any" -eq 0 ]; then
+        printf '%s\n' 'repository files match installed templates'
+    fi
+}
+
+require_command() {
+    if ! command -v "$1" >/dev/null 2>&1; then
+        printf '%s\n' "repo-init: required command not found: $1" >&2
+        exit 127
+    fi
+}
+
+require_template_root() {
+    if [ ! -d "$TEMPLATE_ROOT" ]; then
+        printf '%s\n' "repo-init: template root directory not found: $TEMPLATE_ROOT" >&2
+        exit 1
+    fi
+}
+
+detect_repo_root() {
+    if root=$(git rev-parse --show-toplevel 2>/dev/null); then
+        printf '%s\n' "$root"
+    else
+        printf '%s' ''
+    fi
+}
+
+detect_branch_name() {
+    if branch_name=$(git symbolic-ref --short HEAD 2>/dev/null); then
+        printf '%s\n' "$branch_name"
+    else
+        printf '%s\n' 'repo-init: HEAD must name a branch before this command can write .githooks/primary-branch' >&2
+        exit 1
+    fi
+}
+
+copy_template_if_absent() {
+    template_rel=$1
+    dest_rel=$2
+    template_path=$TEMPLATE_ROOT/$template_rel
+    dest_path=$dest_rel
+
+    if [ ! -f "$template_path" ]; then
+        printf '%s\n' "repo-init: template file not found: $template_path" >&2
+        exit 1
+    fi
+
+    if [ -e "$dest_path" ]; then
+        if cmp -s "$template_path" "$dest_path"; then
+            return 1
+        fi
+        printf '%s\n' "repo-init: file content differs from installed template: $dest_path" >&2
+        exit 1
+    fi
+
+    mkdir -p "$(dirname -- "$dest_path")"
+    cp "$template_path" "$dest_path"
+    case "$dest_rel" in
+        .githooks/*)
+            chmod 755 "$dest_path"
+            ;;
+    esac
+    printf '%s\n' "wrote file: $dest_rel"
+    return 0
+}
+
+install_template() {
+    copy_template_if_absent "$1" "$2"
+}
+
+install_primary_branch() {
+    branch_name=$1
+    dest_path=.githooks/primary-branch
+
+    if [ -e "$dest_path" ]; then
+        if [ "$(cat "$dest_path")" = "$branch_name" ]; then
+            return 1
+        fi
+        printf '%s\n' "repo-init: file content differs from installed template: $dest_path" >&2
+        exit 1
+    fi
+
+    printf '%s\n' "$branch_name" > "$dest_path"
+    printf '%s\n' 'wrote file: .githooks/primary-branch'
+    return 0
+}
+
+main "$@"
