@@ -2,11 +2,11 @@
 set -eu
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-TEMPLATE_ROOT=${REPO_TEMPLATE_ROOT:-"$SCRIPT_DIR/../share/repo-init"}
+TEMPLATE_ROOT=${REPO_TEMPLATE_ROOT:-"$SCRIPT_DIR/../share/init-repo"}
 
 main() {
     if [ "$#" -ne 0 ]; then
-        printf '%s\n' 'repo-init: this command does not accept arguments' >&2
+        printf '%s\n' 'init-repo: this command does not accept arguments' >&2
         exit 1
     fi
 
@@ -27,14 +27,14 @@ repo_init() {
     fi
 
     if [ "$repo_root" != "$cwd" ]; then
-        printf '%s\n' "repo-init: run this command from the repository root: working directory is $cwd; repository root is $repo_root" >&2
+        printf '%s\n' "init-repo: run this command from the repository root: working directory is $cwd; repository root is $repo_root" >&2
         exit 1
     fi
 
     branch_name=$(detect_branch_name)
     hooks_path=$(git config --get core.hooksPath || true)
     if [ -n "$hooks_path" ] && [ "$hooks_path" != ".githooks" ]; then
-        printf '%s\n' "repo-init: git hooks path is not .githooks: $hooks_path" >&2
+        printf '%s\n' "init-repo: git hooks path is not .githooks: $hooks_path" >&2
         exit 1
     fi
 
@@ -65,14 +65,14 @@ repo_init() {
 
 require_command() {
     if ! command -v "$1" >/dev/null 2>&1; then
-        printf '%s\n' "repo-init: required command not found: $1" >&2
+        printf '%s\n' "init-repo: required command not found: $1" >&2
         exit 127
     fi
 }
 
 require_template_root() {
     if [ ! -d "$TEMPLATE_ROOT" ]; then
-        printf '%s\n' "repo-init: template root directory not found: $TEMPLATE_ROOT" >&2
+        printf '%s\n' "init-repo: template root directory not found: $TEMPLATE_ROOT" >&2
         exit 1
     fi
 }
@@ -89,7 +89,7 @@ detect_branch_name() {
     if branch_name=$(git symbolic-ref --short HEAD 2>/dev/null); then
         printf '%s\n' "$branch_name"
     else
-        printf '%s\n' 'repo-init: HEAD must name a branch before this command can write .githooks/primary-branch' >&2
+        printf '%s\n' 'init-repo: HEAD must name a branch before this command can write .githooks/primary-branch' >&2
         exit 1
     fi
 }
@@ -101,7 +101,7 @@ copy_template_if_absent() {
     dest_path=$dest_rel
 
     if [ ! -f "$template_path" ]; then
-        printf '%s\n' "repo-init: template file not found: $template_path" >&2
+        printf '%s\n' "init-repo: template file not found: $template_path" >&2
         exit 1
     fi
 
@@ -109,7 +109,7 @@ copy_template_if_absent() {
         if cmp -s "$template_path" "$dest_path"; then
             return 1
         fi
-        printf '%s\n' "repo-init: file content differs from installed template: $dest_path" >&2
+        printf '%s\n' "init-repo: file content differs from installed template: $dest_path" >&2
         exit 1
     fi
 
@@ -136,7 +136,7 @@ install_primary_branch() {
         if [ "$(cat "$dest_path")" = "$branch_name" ]; then
             return 1
         fi
-        printf '%s\n' "repo-init: file content differs from installed template: $dest_path" >&2
+        printf '%s\n' "init-repo: file content differs from installed template: $dest_path" >&2
         exit 1
     fi
 
