@@ -23,10 +23,7 @@ check-document-references:
 
 .PHONY: check-local-links
 check-local-links:
-	lychee --include-fragments=anchor-only --no-progress --offline \
-		'*.md' \
-		'share/init-repo/**/*.md' \
-		'specifications/**/*.md'
+	lychee --include-fragments=anchor-only --no-progress --offline '**/*.md'
 
 .PHONY: check-shell
 check-shell:
@@ -42,5 +39,6 @@ test:
 	./tests/document-references.sh
 	./tests/initialize-checkout.sh
 	./tests/initialize.sh
+	./tests/install-archive.sh
 	./tests/install-interruption.sh
 	./tests/merge-hooks.sh

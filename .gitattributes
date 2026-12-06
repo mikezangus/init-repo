@@ -1,4 +1,11 @@
 # https://git-scm.com/docs/gitattributes#_description
+# https://git-scm.com/docs/git-archive#ATTRIBUTES
+
+/* export-ignore
+/.githooks -export-ignore
+/bin -export-ignore
+/install.sh -export-ignore
+/share -export-ignore
 
 .githooks/* text eol=lf
 *.md diff=markdown

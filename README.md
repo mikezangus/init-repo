@@ -2,11 +2,28 @@
 
 # init-repo
 
-`init-repo` starts a Git repository with editable project instructions, a place to write requirements, and checks for commits. It can also add missing starter files to an existing repository.
+`init-repo` keeps a shared starting point for Git projects in one place. It adds a Makefile, Git settings and hooks, and editable project instructions wherever those files are missing.
 
-## Install and run
+## Install
 
-Run `./install.sh` from this checkout. By default it installs the command in `$HOME/.local/bin` and the templates in `$HOME/.local/share/init-repo`. Put the bin directory on `PATH`. To install elsewhere, set `PREFIX` before running the installer. Reinstalling replaces the installed templates.
+Sign in to the GitHub CLI with an account that can read this private repository. Run this from any directory.
+
+```sh
+(
+  set -e
+  package=$(mktemp -d)
+  trap 'rm -rf "$package"' EXIT
+  gh api repos/mikezangus/init-repo/tarball > "$package/init-repo.tar.gz"
+  tar -xzf "$package/init-repo.tar.gz" -C "$package" --strip-components=1
+  "$package/install.sh"
+)
+```
+
+The command installs to `$HOME/.local/bin`. Add that directory to `PATH` if needed. To use another prefix, set `PREFIX` in the environment before installing. Run the same command to update.
+
+## Initialize a project
+
+Run `init-repo` in the directory where the project should live. In an existing Git repository, run it from the root of the working tree.
 
 ```sh
 mkdir my-project
@@ -14,16 +31,8 @@ cd my-project
 init-repo
 ```
 
-For an existing project, run `init-repo` from the root of the working tree. It preserves existing files, symlinks, and tracked deletions. Run it after cloning to enable unchanged starter hooks in the new checkout. It preserves custom hooks and leaves shared Git settings alone when there are linked worktrees. [Git worktree configuration](https://git-scm.com/docs/git-worktree#_configuration_file)
+Existing files, symlinks, and tracked deletions are preserved. After cloning an initialized project, run `init-repo` to enable its starter hooks in that checkout. Projects with custom hooks keep their setup.
 
-## Checks in a generated project
+## Develop the initializer
 
-Run `make check` to find whitespace errors and conflict markers introduced by staged changes or unstaged edits to tracked files. With the starter hooks enabled, Git checks the staged changes before an ordinary commit and before creating an automatic merge commit. To check work already committed on a branch, run `git diff --check BASE...HEAD` with the intended base branch or commit. [Git diff](https://git-scm.com/docs/git-diff)
-
-The commit-message hook checks the Conventional Commits subject and the blank line before a body or footer. Git's default merge subjects and temporary autosquash subjects fail this check. To supply a merge subject, use a command such as `git merge --no-ff -m 'merge: integrate the parser changes' feature`. [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/#specification) · [Git hooks](https://git-scm.com/docs/githooks)
-
-## Check the initializer
-
-After cloning this repository, run `./bin/init-repo` from its root to enable the starter hooks in this checkout.
-
-Here, `make check` also lints the shell scripts, checks the opening references and local Markdown links, and tests installation, reruns, commits, and merges in temporary repositories. It requires Git, GNU Make, ShellCheck, and lychee on `PATH`. [ShellCheck](https://github.com/koalaman/shellcheck) · [lychee](https://github.com/lycheeverse/lychee)
+From a source checkout, run `./bin/init-repo` to enable the hooks. Run `make check` to check the shell scripts and Markdown and exercise the installer and generated projects. The suite uses Git, GNU Make, ShellCheck, and lychee.
