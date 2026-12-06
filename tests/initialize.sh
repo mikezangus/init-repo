@@ -113,9 +113,9 @@ if "$init"; then fail 'initialization accepted a bare repository'; fi
 [ ! -e AGENTS.md ] || fail 'bare repository gained project files'
 
 for makefile in Makefile GNUmakefile makefile BSDmakefile; do
-    cd "$scratch"
-    git init -q "project-$makefile"
-    cd "project-$makefile"
+    project=$(mktemp -d "$scratch/project.XXXXXXXX")
+    git init -q "$project"
+    cd "$project"
     mkdir specifications
     for file in AGENTS.md specifications/README.md .gitignore .gitattributes; do
         printf 'custom %s\n' "$file" > "$file"
@@ -136,8 +136,8 @@ for makefile in Makefile GNUmakefile makefile BSDmakefile; do
     "$init"
     git diff --exit-code HEAD -- README.md AGENTS.md specifications/README.md .gitignore .gitattributes "$makefile"
     [ -f README.md ] || fail 'initializer did not add a missing README at an existing Git root'
+    [ "$(printf '%s\n' ./*[Mm]akefile)" = "./$makefile" ] || fail "initializer changed the set of Makefiles in the $makefile project"
     if [ "$makefile" != Makefile ]; then
-        [ ! -e Makefile ] || fail "initializer installed competing Makefile alongside $makefile"
         [ "$(git config --get core.hooksPath)" = "$hook_dir" ] || fail 'custom hooksPath changed'
     fi
     [ "$(make -sf "$makefile" check)" = project-check ] || fail "changed the project's $makefile"
