@@ -168,6 +168,29 @@ chmod +x .githooks/post-checkout
 "$init"
 if git config --get core.hooksPath; then fail 'activated previously inactive custom hooks'; fi
 
+for setup in samples disabled; do
+    cd "$scratch"
+    git init -q "default-hooks-$setup"
+    cd "default-hooks-$setup"
+    if [ "$setup" = disabled ]; then
+        mkdir -p .git/hooks
+        printf '%s\n' '#!/bin/sh' 'exit 1' > .git/hooks/commit-msg
+        chmod -x .git/hooks/commit-msg
+        original_hook=$(git hash-object .git/hooks/commit-msg)
+    fi
+    git commit --allow-empty -qm 'Plain subject'
+    "$init"
+    if [ "$setup" = disabled ]; then
+        git commit --allow-empty -qm 'Plain subject' || fail 'initializer shadowed the disabled default commit-msg hook'
+        if git config --get core.hooksPath; then fail 'changed hook lookup with a disabled default hook'; fi
+        [ "$(git hash-object .git/hooks/commit-msg)" = "$original_hook" ] || fail 'changed the disabled default hook'
+        [ ! -x .git/hooks/commit-msg ] || fail 'enabled the disabled default hook'
+    else
+        if git commit --allow-empty -qm 'Plain subject'; then fail 'default samples blocked starter hook activation'; fi
+        git commit --allow-empty -qm 'test: use the starter hooks'
+    fi
+done
+
 cd "$scratch"
 git init -q previous
 cd previous

@@ -30,7 +30,7 @@ can_activate_hooks() {
         default_hooks=$(git rev-parse --git-path hooks)
         for hook in "$default_hooks"/*; do
             case "$hook" in *.sample) continue ;; esac
-            if [ -f "$hook" ] && [ -x "$hook" ]; then return 1; fi
+            if [ -f "$hook" ] || [ -L "$hook" ]; then return 1; fi
         done
         if ! path_exists_or_is_tracked .githooks; then return 0; fi
     fi
