@@ -5,7 +5,12 @@ if [ "${1-}" != --in-test-directory ]; then
     exec "$(dirname -- "$0")/support/run-in-test-directory.sh" "$0"
 fi
 
-git clone -q --no-local -- "$2" checkout
+(
+    cd "$2"
+    git diff --no-index -- .githooks share/init-repo/.githooks
+    git diff --no-index -- specifications/README.md share/init-repo/specifications/README.md
+)
+git clone -q --no-local --config core.symlinks=false -- "$2" checkout
 cd checkout
 git config user.name Tester
 git config user.email test@example.invalid

@@ -22,7 +22,7 @@ main() {
     archive=$scratch/init-repo.tar.gz
     git -C "$source_dir" archive --worktree-attributes --format=tar.gz --prefix=init-repo-revision/ HEAD > "$archive"
     tar -tzf "$archive" > contents
-    if grep -E '^init-repo-revision/(tests/|specifications/|Makefile$)' contents; then
+    if grep -E '^init-repo-revision/(\.githooks/|tests/|specifications/|Makefile$)' contents; then
         fail 'installation archive includes project maintenance files'
     fi
 
@@ -89,7 +89,7 @@ TRANSPORT
     cmp "$scratch/previous-instructions" "$PREFIX/share/init-repo/AGENTS.md"
     check_cleanup
     cp "$scratch/command" "$command_file"
-    hook=$scratch/package/init-repo-revision/.githooks/commit-msg
+    hook=$scratch/package/init-repo-revision/share/init-repo/.githooks/commit-msg
     for state in disabled empty missing; do
         case "$state" in
             disabled) chmod -x "$hook" ;;

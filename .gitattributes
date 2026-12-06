@@ -6,7 +6,6 @@ Makefile text eol=lf
 
 # Installation archive: https://git-scm.com/docs/git-archive#ATTRIBUTES
 /* export-ignore
-/.githooks -export-ignore
 /bin -export-ignore
 /install.sh -export-ignore
 /share -export-ignore

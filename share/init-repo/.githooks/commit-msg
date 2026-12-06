@@ -1,0 +1,33 @@
+#!/bin/sh
+set -eu
+
+subject=$(head -n 1 -- "$1" | git stripspace --strip-comments)
+case "$subject" in
+    ['#;@!$%^&|:']*)
+        keys='^core\.commentchar$'
+        if git -c core.commentChar=// stripspace </dev/null >/dev/null 2>&1; then
+            keys='^core\.comment(char|string)$'
+        fi
+        setting=$(git config --get-regexp "$keys" | tail -n 1)
+        case "${setting#* }" in [Aa][Uu][Tt][Oo]) subject= ;; esac
+        ;;
+esac
+if [ -n "$subject" ] && awk '
+    BEGIN {
+        type = "[^()!:[:space:]]+"
+        scope = "\\([^()]*[^()[:space:]][^()]*\\)"
+        prefix = "^" type "(" scope ")?!?: "
+    }
+    { sub(/\r$/, "") }
+    NR == 1 && (!sub(prefix, "") || $0 !~ /[^[:space:]]/) { exit 1 }
+    NR == 2 && $0 ~ /[^[:space:]]/ { exit 1 }
+' "$1"; then
+    exit 0
+fi
+
+printf '%s\n' \
+    'Put a Conventional Commit subject on the first line, e.g. fix: handle empty input.' \
+    'Choose a type that cannot be mistaken for a Git comment.' \
+    'Leave a blank line before body text or editor comments.' \
+    'https://www.conventionalcommits.org/en/v1.0.0/#specification' >&2
+exit 1
