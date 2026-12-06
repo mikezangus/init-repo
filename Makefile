@@ -25,7 +25,7 @@ check: \
 	test
 
 check-document-references:
-	./share/init-repo/tests/check-document-references.sh
+	./tests/check-document-references.sh
 
 check-local-links:
 	lychee --include-fragments=anchor-only --no-progress --offline \
@@ -37,7 +37,6 @@ check-shell:
 		bin/init-repo \
 		install.sh \
 		share/init-repo/.githooks/* \
-		share/init-repo/tests/*.sh \
 		tests/*.sh
 
 test:

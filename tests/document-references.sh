@@ -7,7 +7,7 @@ fail() {
 }
 
 expect_missing_reference() {
-    if make -s check-document-references > "$TMPDIR/result" 2>&1; then
+    if "$checker" > "$TMPDIR/result" 2>&1; then
         fail "accepted missing or misplaced reference in $1"
     fi
     grep -F -- "$1" "$TMPDIR/result" >/dev/null || fail "did not identify $1"
@@ -17,18 +17,16 @@ main() {
     if [ "${1-}" != --in-test-directory ]; then
         exec "$(dirname -- "$0")/run-in-test-directory.sh" "$0"
     fi
-    source_dir=$2
+    checker=$2/tests/check-document-references.sh
     readme_guide=https://google.github.io/styleguide/docguide/READMEs.html
     agents_guide=https://agents.md/
     git init -qb main project
     cd project
     printf '# Existing project\n' > README.md
     git add README.md
-    "$source_dir/bin/init-repo"
-    make -s check
     expect_missing_reference README.md
     printf '\n[README guide](%s)\n' "$readme_guide" > README.md
-    make -s check-document-references
+    "$checker"
 
     mkdir -p 'two words/module' ignored links existing
     printf '%s\n' 'ignored/' 'existing/' >> .gitignore
@@ -38,7 +36,7 @@ main() {
     agents='two words/module/AGENTS.md'
     printf '%s\n' '---' 'title: Module' '---' '' "<!-- $readme_guide -->" > "$readme"
     printf '%s\n' '---' 'title: Instructions' '...' "[$agents_guide]($agents_guide) [More](https://example.org/)" > "$agents"
-    make -s check-document-references
+    "$checker"
 
     printf '# Module\n\n%s\n' "$readme_guide" > "$readme"
     expect_missing_reference "$readme"
@@ -53,13 +51,13 @@ main() {
     git add -f existing/README.md
     expect_missing_reference existing/README.md
     rm existing/README.md
-    make -s check-document-references
+    "$checker"
 
     git add -f "$readme" "$agents"
     mv 'two words' "$TMPDIR/external"
     ln -s "$TMPDIR/external" 'two words'
     printf 'External file\n' > "$TMPDIR/external/module/README.md"
-    make -s check-document-references
+    "$checker"
 }
 
 main "$@"

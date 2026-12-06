@@ -22,8 +22,6 @@ Run `make check` to find whitespace errors and conflict markers introduced by st
 
 The commit-message hook checks the Conventional Commits subject and the blank line before a body or footer. Git's default merge subjects and temporary autosquash subjects fail this check. To supply a merge subject, use a command such as `git merge --no-ff -m 'merge: integrate the parser changes' feature`. [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/#specification) · [Git hooks](https://git-scm.com/docs/githooks)
 
-The starter Makefile also provides `make check-document-references`. Run it to check the opening reference in root and nested `README.md` and `AGENTS.md` files. It reports the path and expected URL. To require it in the project's ordinary checks, add it as a prerequisite of `check`.
-
 ## Check the initializer
 
 In this checkout, `make check` lints the shell scripts, checks the opening references and local Markdown links, and tests installation, reruns, commits, and merges in temporary repositories. It requires Git, GNU Make, ShellCheck, and lychee on `PATH`. [ShellCheck](https://github.com/koalaman/shellcheck) · [lychee](https://github.com/lycheeverse/lychee)

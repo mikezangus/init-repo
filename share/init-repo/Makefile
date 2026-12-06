@@ -8,13 +8,7 @@
 
 .DEFAULT_GOAL := check
 
-.PHONY: \
-	check \
-	check-document-references
-
+.PHONY: check
 check:
 	git diff --cached --check
 	git diff --check
-
-check-document-references:
-	./tests/check-document-references.sh

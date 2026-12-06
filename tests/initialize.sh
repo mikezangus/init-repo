@@ -17,9 +17,10 @@ fail() {
 }
 
 "$source_dir/install.sh"
-touch "$PREFIX/share/init-repo/removed-template"
+mkdir -p "$PREFIX/share/init-repo/tests"
+touch "$PREFIX/share/init-repo/tests/check-document-references.sh"
 "$source_dir/install.sh"
-[ ! -e "$PREFIX/share/init-repo/removed-template" ] || fail 'reinstall retained an obsolete template'
+[ ! -e "$PREFIX/share/init-repo/tests" ] || fail 'reinstall shipped tests with the templates'
 init=$PREFIX/bin/init-repo
 [ -x "$init" ] || fail 'installation did not provide executable bin/init-repo'
 
@@ -38,8 +39,14 @@ cd 'new project'
 for file in README.md AGENTS.md specifications/README.md .gitignore .gitattributes Makefile; do
     [ -f "$file" ] || fail "missing starter file $file"
 done
-make check
+[ ! -e tests ] || fail 'initializer added tests to a fresh project'
+if make -n check-document-references >/dev/null 2>&1; then fail 'starter Makefile exposes a reference check'; fi
+printf '# Project\n' > README.md
+printf '# Project instructions\n' > AGENTS.md
+mkdir tests
+printf '%s\n' 'exit 0' > tests/check-document-references.sh
 git add -A
+make check
 git commit -qm 'chore: start the project'
 "$init"
 [ -z "$(git status --porcelain --untracked-files=all)" ] || fail 'second initialization changed the worktree'
