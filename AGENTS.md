@@ -8,7 +8,7 @@ Use the [project specifications](specifications/) when implementing or reviewing
 
 ## Starter templates
 
-Run `./bin/init-repo` in a fresh checkout. Edit the files distributed to new projects in `share/init-repo/`, then rerun `./bin/init-repo` to apply those edits to the checkout's starter copies. Keep instructions for maintaining the initializer here.
+Run `./bin/init-repo` in a fresh checkout. Edit the files distributed to new projects in `share/init-repo/`, then rerun `./bin/init-repo` to apply those edits to the checkout's starter copies.
 
 ## Shell scripts
 
@@ -16,6 +16,4 @@ Write the installed command, installer, and hooks for `/bin/sh`. In a script wit
 
 ## Tests
 
-Run `make check` in the initializer checkout. Make discovers executable shell test suites directly under `tests/`. Put test helpers in `tests/support/`. The checks use Git, GNU Make, ShellCheck, and lychee.
-
-Run acceptance tests through the installer, installed command, Make, or Git operation that the requirement describes. Use the [test runner](tests/support/run-in-test-directory.sh) for a temporary working directory, home directory, and installation prefix. For a preservation requirement, establish the original contents or Git state before running the command and compare afterward. [Google on testing through public APIs](https://abseil.io/resources/swe-book/html/ch12.html#test_via_public_apis)
+Run `make check` in the initializer checkout. Exercise the installed command and Git hooks in a disposable working tree. Use the [test runner](tests/support/run-in-test-directory.sh) to isolate the working tree, home directory, and installation prefix.

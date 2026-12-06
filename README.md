@@ -2,11 +2,11 @@
 
 # init-repo
 
-`init-repo` keeps a shared starting point for Git projects in one place. It adds a Makefile, Git settings and hooks, and editable project instructions wherever those files are missing.
+`init-repo` sets up a new or existing Git working tree with shared starter files. Run it in the project directory to add missing files. Run it again after updating the starter to refresh files the project has kept as supplied.
 
 ## Install
 
-Run the command below in a macOS or Linux terminal. On a Mac that prompts for Git, install Apple's Command Line Tools with `xcode-select --install`. On Windows, run it in an Ubuntu shell under WSL 2 and keep the project in the Linux home directory. [Apple Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools) · [Install WSL](https://learn.microsoft.com/en-us/windows/wsl/install)
+Install from a shell on macOS or Linux. On Windows, use Ubuntu under WSL 2 and keep the project on its Linux filesystem. macOS users can install Git with `xcode-select --install` if prompted. [Apple Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools) · [Install WSL](https://learn.microsoft.com/en-us/windows/wsl/install)
 
 ```sh
 installer=$(curl -fsSL https://raw.githubusercontent.com/mikezangus/init-repo/refs/heads/master/install.sh) && sh -c "$installer"
