@@ -14,10 +14,21 @@ git config user.email test@example.invalid
 for run in first second; do
     before=$(git rev-parse HEAD)
     "$PREFIX/bin/init-repo"
-    changes=$(git status --porcelain --untracked-files=all)
-    if [ -n "$changes" ] || [ "$(git rev-parse HEAD)" != "$before" ]; then
-        printf 'FAIL: %s initialization changed the checkout\n%s\n' "$run" "$changes" >&2
+    git diff --exit-code
+    git diff --cached --exit-code
+    if [ "$(git rev-parse HEAD)" != "$before" ]; then
+        printf 'FAIL: %s initialization changed the branch tip\n' "$run" >&2
         exit 1
+    fi
+    git ls-files --others -z > "$TMPDIR/additions"
+    if [ -s "$TMPDIR/additions" ]; then
+        if [ "$run" = second ]; then
+            printf 'FAIL: second initialization added files\n' >&2
+            exit 1
+        fi
+        xargs -0 -I '{}' git diff --no-index --exit-code -- \
+            "$PREFIX/share/init-repo/{}" '{}' < "$TMPDIR/additions"
+        git add --force --all
     fi
 
     if git commit --allow-empty -qm 'Check initialization'; then
