@@ -24,6 +24,6 @@ If copying a starter file fails, leave its destination available for a complete 
 
 ## Installing the command
 
-The documented install command must report a failed download of either the installer or its package. An incomplete transfer or a package with a missing, empty, or non-executable starter hook must leave an existing installation usable. [Install command](../README.md#install) · [Archive and download checks](../tests/install-archive.sh)
+The documented install command must report a failed download of either the installer or its package. An incomplete transfer, an empty command, or a package with a missing, empty, or non-executable starter hook must leave an existing installation usable. The initializer checks the installed hooks before creating any project files. [Install command](../README.md#install) · [Archive and download checks](../tests/install-archive.sh) · [Damaged hook cases](../tests/initialize.sh)
 
 If an installation already holds the staging directory, another installer must stop and identify it. After a forced stop, the saved templates must remain available for manual recovery. [Recovery instructions](../README.md#interrupted-installations) · [Interruption checks](../tests/install-interruption.sh)

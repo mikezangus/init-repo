@@ -75,6 +75,15 @@ TRANSPORT
 
     mkdir "$scratch/package"
     tar -xzf "$archive" -C "$scratch/package"
+    command_file=$scratch/package/init-repo-revision/bin/init-repo
+    cp "$command_file" "$scratch/command"
+    : > "$command_file"
+    tar -czf "$TEST_ARCHIVE" -C "$scratch/package" init-repo-revision
+    if sh -c "$install_command"; then fail 'installed an empty command'; fi
+    cmp "$scratch/previous-command" "$PREFIX/bin/init-repo"
+    cmp "$scratch/previous-instructions" "$PREFIX/share/init-repo/AGENTS.md"
+    check_cleanup
+    cp "$scratch/command" "$command_file"
     hook=$scratch/package/init-repo-revision/.githooks/commit-msg
     for state in disabled empty missing; do
         case "$state" in

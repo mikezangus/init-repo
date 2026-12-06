@@ -34,6 +34,11 @@ chmod -x "$PREFIX/share/init-repo/.githooks/pre-merge-commit"
 if "$init"; then fail 'initializer accepted a disabled merge hook template'; fi
 [ -z "$(ls -A)" ] || fail 'initializer changed the project before detecting the disabled template'
 chmod +x "$PREFIX/share/init-repo/.githooks/pre-merge-commit"
+cp "$PREFIX/share/init-repo/.githooks/commit-msg" "$TMPDIR/commit-msg"
+: > "$PREFIX/share/init-repo/.githooks/commit-msg"
+if "$init"; then fail 'initializer accepted an empty commit hook'; fi
+[ -z "$(ls -A)" ] || fail 'initializer changed the project before detecting the empty hook'
+cp "$TMPDIR/commit-msg" "$PREFIX/share/init-repo/.githooks/commit-msg"
 cd "$scratch"
 
 mkdir quota

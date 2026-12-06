@@ -40,6 +40,10 @@ install_from_directory() {
 
     command_stage=$(mktemp "$prefix/bin/.init-repo.XXXXXXXX")
     install -m 755 "$source_dir/bin/init-repo" "$command_stage"
+    if [ ! -s "$command_stage" ]; then
+        printf '%s\n' 'Cannot install an empty init-repo command.' >&2
+        return 1
+    fi
     cp -R -- "$source_dir/share/init-repo" "$stage/templates"
     rm -- "$stage/templates/.githooks"
     cp -RH -- "$source_dir/share/init-repo/.githooks" "$stage/templates/.githooks"
