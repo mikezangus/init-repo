@@ -90,9 +90,12 @@ WORKFLOW
     cp "$starter/README.md" README.md
     "$init"
     printf '\nRelease instructions\n' >> "$starter/README.md"
+    mv "$starter/.github/workflows/check.yml" "$TMPDIR/retired-workflow"
     "$package/install.sh"
+    [ ! -e "$PREFIX/share/init-repo/.github/workflows/check.yml" ] || fail 'retired workflow is still distributed'
     "$init"
     cmp "$starter/README.md" README.md
+    cmp "$TMPDIR/retired-workflow" .github/workflows/check.yml
     [ "$(git write-tree)" = "$before_index" ] || fail 'resolving the conflict changed the index'
     [ "$(git rev-parse HEAD)" = "$before_head" ] || fail 'resolving the conflict changed the branch tip'
 

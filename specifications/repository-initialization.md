@@ -32,6 +32,8 @@ Within each working tree, remember the starter contents and executable mode for 
 
 When only the starter has changed, update the working copy. When only the project has changed, keep the project version. When both have changed to the same contents and mode, accept that version. When the changes disagree, or applying the update would overwrite staged work, keep the project version, identify the conflict, and return a failure status on its first detection. A rerun after that notice keeps the local choice for that starter revision. Adopting the starter version makes the file eligible for future updates. The command must preserve the Git index and branch tip throughout. [Project update policy](../README.md#initialize-a-project) · [Existing project and conflict cases](../tests/refresh-starter-files.sh) · [Checkout update cases](../tests/initialize-checkout.sh)
 
+If a release stops supplying a file, leave the existing project copy in place. [Project update policy](../README.md#initialize-a-project) · [Removed starter case](../tests/refresh-starter-files.sh)
+
 Once initialization succeeds, running the same version again with unchanged inputs must leave the working tree, Git index, and branch tip unchanged. [Checkout acceptance test](../tests/initialize-checkout.sh)
 
 If copying a starter file fails, leave its destination available for a complete copy on retry. An incomplete file at that path would be preserved as existing project content. [File size limit and retry case](../tests/initialize.sh)
