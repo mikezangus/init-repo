@@ -2,7 +2,9 @@
 
 # Repository instructions
 
-Use the [project specifications](specifications/) when implementing or reviewing project requirements.
+## Project requirements
+
+Use the [specification-writing guide](share/init-repo/specifications/README.md) when establishing or reviewing a requirement.
 
 ## Starter templates
 
