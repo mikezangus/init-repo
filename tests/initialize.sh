@@ -141,6 +141,43 @@ ln -s ../outside specifications
 [ -z "$(ls -A ../outside)" ] || fail 'initializer wrote through specifications symlink'
 
 cd "$scratch"
+git init -q library
+git -C library commit --allow-empty -qm 'test: initialize library'
+git init -q parent
+cd parent
+git -c protocol.file.allow=always submodule add -q ../library specifications
+git -c protocol.file.allow=always submodule add -q ../library README.assets
+"$init"
+[ -f README.md ] || fail 'a submodule containing README assets blocked the default README'
+[ -z "$(git -C specifications status --porcelain)" ] || fail 'added starter files inside a submodule'
+git submodule deinit -q -f -- specifications
+"$init"
+[ -z "$(ls -A specifications)" ] || fail 'populated a deinitialized submodule'
+git commit -qm 'test: add specifications submodule'
+git rm --cached -q specifications
+"$init"
+[ -z "$(ls -A specifications)" ] || fail 'populated a submodule pending removal'
+rmdir specifications
+"$init"
+[ ! -e specifications ] || fail 'recreated a removed submodule'
+
+cd "$scratch"
+git init -q nested-project
+cd nested-project
+git init -q specifications
+"$init"
+[ ! -e specifications/README.md ] || fail 'populated an independent nested repository'
+
+cd "$scratch"
+git init -q existing-directory
+cd existing-directory
+mkdir specifications
+touch specifications/existing.txt
+git add specifications
+"$init"
+cmp "$PREFIX/share/init-repo/specifications/README.md" specifications/README.md
+
+cd "$scratch"
 git init -q preserved
 cd preserved
 printf 'Existing documentation\n' > README.rst

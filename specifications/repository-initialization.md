@@ -4,6 +4,8 @@
 
 At the root of an existing working tree, `init-repo` adds missing starter files. It preserves existing files and symlinks, including dangling links, and leaves staged and unstaged deletions intact. [Project preservation promise](https://github.com/mikezangus/init-repo/blob/f298aad5e8be4d097f53bf23f796e2db55d2e76e/README.md#initialize-a-project) · [Acceptance cases](../tests/initialize.sh)
 
+When adding files inside an existing directory, stay within the selected working tree. Leave nested Git repositories and submodule paths untouched, including an empty directory left by deinitializing a submodule. [Git on nested repositories and deinitialized submodules](https://git-scm.com/docs/gitsubmodules#_forms) · [Initialization cases](../tests/initialize.sh)
+
 A root file or symlink named `README` or `README.*` in any letter case takes the place of the starter `README.md`. A directory such as `README.assets/` can coexist with the starter README. The recognized root Make entry points are `Makefile`, `makefile`, `GNUmakefile`, and `BSDmakefile`. A staged or unstaged deletion reserves the same entry point. For example, while removal of `README.rst` is staged, leave `README.md` absent. Once removal is committed, supply the default on the next run if the project still has no such entry point. [Project decision](https://github.com/mikezangus/init-repo/commit/442d654fb588b7ea4397d0f84918cd8812bc058a) · [Git working-tree and index states](https://git-scm.com/docs/git-status#_short_format) · [Deletion and reinitialization cases](../tests/entry-point-deletions.sh)
 
 ## Activating Git hooks
