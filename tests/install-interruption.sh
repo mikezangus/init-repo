@@ -16,8 +16,9 @@ initialize_project() (
 interrupt_install() (
     previous=$1
     publish=$2
-    mkdir "$previous-$publish"
-    cd "$previous-$publish"
+    signal=$3
+    mkdir "$previous-$publish-$signal"
+    cd "$previous-$publish-$signal"
     PREFIX=$(pwd -P)/prefix
     export PREFIX
     if [ "$previous" = existing ]; then
@@ -29,18 +30,30 @@ interrupt_install() (
     fi
 
     case "$publish" in
+        backup) destination=$PREFIX/share/.init-repo-install/previous ;;
         command) destination=$PREFIX/bin/init-repo ;;
         templates) destination=$PREFIX/share/init-repo ;;
     esac
     request=$(pwd -P)/interrupt
     touch "$request"
-    if PATH="$wrapper_dir:$PATH" INTERRUPT_AFTER="$destination" INTERRUPT_REQUEST="$request" \
+    if PATH="$wrapper_dir:$PATH" INTERRUPT_AFTER="$destination" INTERRUPT_REQUEST="$request" INTERRUPT_SIGNAL="$signal" \
         "$source_dir/install.sh"; then
         fail 'interrupted installer reported success'
     fi
     [ ! -e "$request" ] || fail 'installer failed before the requested interruption'
 
-    if [ "$publish" = command ]; then
+    if [ "$signal" = KILL ]; then
+        if "$source_dir/install.sh" > retry.log 2>&1; then fail 'installer took over an interrupted installation'; fi
+        grep -F 'active or was interrupted' retry.log >/dev/null || fail 'retry omitted recovery instructions'
+        mv "$PREFIX/share/.init-repo-install" saved-stage
+        if [ ! -e "$PREFIX/share/init-repo" ] && [ -d saved-stage/previous ]; then
+            mv saved-stage/previous "$PREFIX/share/init-repo"
+        fi
+        if [ "$publish" = backup ]; then
+            cmp original-command "$PREFIX/bin/init-repo"
+            [ -f "$PREFIX/share/init-repo/previous-template" ] || fail 'failed to restore the previous templates'
+        fi
+    elif [ "$publish" = command ]; then
         cmp "$source_dir/bin/init-repo" "$PREFIX/bin/init-repo"
         [ ! -e "$PREFIX/share/init-repo/previous-template" ] || fail 'new command retained superseded templates'
         initialize_project before-retry
@@ -68,10 +81,13 @@ main() {
     mkdir "$wrapper_dir"
     ln -s "$source_dir/tests/support/interrupt-after-move.sh" "$wrapper_dir/mv"
 
-    for previous in first existing; do
-        for publish in templates command; do
-            interrupt_install "$previous" "$publish"
+    for signal in TERM KILL; do
+        for previous in first existing; do
+            for publish in templates command; do
+                interrupt_install "$previous" "$publish" "$signal"
+            done
         done
+        interrupt_install existing backup "$signal"
     done
 }
 

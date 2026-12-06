@@ -7,10 +7,14 @@
 ## Install
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/mikezangus/init-repo/refs/heads/master/install.sh | sh
+installer=$(curl -fsSL https://raw.githubusercontent.com/mikezangus/init-repo/refs/heads/master/install.sh) && sh -c "$installer"
 ```
 
 The command installs to `$HOME/.local/bin`. Add that directory to `PATH` if needed. To use another prefix, set `PREFIX` in the environment before installing. Run the same command to update. If the package download fails or the archive is truncated, the previous installation stays usable.
+
+### Interrupted installations
+
+If the installer reports an active or interrupted installation, let any installer using that prefix finish. After a forced stop, confirm it has exited. Move the reported staging directory to an unused name. If `share/init-repo` is missing under the prefix and the saved directory contains `previous`, move `previous` back to `share/init-repo`. Run the install command again. Once it succeeds, the saved directory and the interrupted installer's temporary `bin/.init-repo.*` file can be removed.
 
 ## Initialize a project
 

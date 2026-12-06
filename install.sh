@@ -28,7 +28,13 @@ install_from_directory() {
 
     mkdir -p -- "$prefix/bin" "$prefix/share"
     [ ! -d "$prefix/bin/init-repo" ] || return 1
-    mkdir -- "$stage"
+    if ! mkdir -- "$stage"; then
+        if [ -d "$stage" ]; then
+            printf 'An installer is active or was interrupted at %s. See %s\n' "$stage" \
+                'https://github.com/mikezangus/init-repo#interrupted-installations' >&2
+        fi
+        return 1
+    fi
     trap cleanup EXIT
     trap 'exit 1' HUP INT TERM
 
@@ -37,6 +43,13 @@ install_from_directory() {
     cp -R -- "$source_dir/share/init-repo" "$stage/templates"
     rm -- "$stage/templates/.githooks"
     cp -RH -- "$source_dir/share/init-repo/.githooks" "$stage/templates/.githooks"
+    for hook in pre-commit commit-msg pre-merge-commit; do
+        if [ ! -f "$stage/templates/.githooks/$hook" ] || [ ! -x "$stage/templates/.githooks/$hook" ] ||
+            [ ! -s "$stage/templates/.githooks/$hook" ]; then
+            printf 'Cannot install %s: expected a nonempty executable hook file.\n' "$hook" >&2
+            return 1
+        fi
+    done
     templates_staged=yes
     if [ -e "$package" ] || [ -L "$package" ]; then
         [ -d "$package" ] && [ ! -L "$package" ] || return 1

@@ -17,3 +17,9 @@ If setup stops after creating `.githooks/` or copying some of the starter hooks,
 ## Rerunning initialization
 
 Once initialization succeeds, running the same version again with unchanged inputs must leave the working tree, Git index, and branch tip unchanged. [Checkout acceptance test](../tests/initialize-checkout.sh)
+
+## Installing the command
+
+The documented install command must report a failed download of either the installer or its package. An incomplete transfer or a package with a missing, empty, or non-executable starter hook must leave an existing installation usable. [Install command](../README.md#install) · [Archive and download checks](../tests/install-archive.sh)
+
+If an installation already holds the staging directory, another installer must stop and identify it. After a forced stop, the saved templates must remain available for manual recovery. [Recovery instructions](../README.md#interrupted-installations) · [Interruption checks](../tests/install-interruption.sh)

@@ -6,10 +6,6 @@ fail() {
     exit 1
 }
 
-stream_installer() {
-    cat < "$source_dir/install.sh" | sh
-}
-
 check_cleanup() {
     [ -z "$(ls -A .)" ] || fail 'download left files in the invoking directory'
     [ -z "$(ls -A "$TMPDIR")" ] || fail 'download left temporary files'
@@ -20,6 +16,8 @@ main() {
         exec "$(dirname -- "$0")/support/run-in-test-directory.sh" "$0"
     fi
     source_dir=$2
+    install_command=$(awk '/^```sh$/ { getline; print; exit }' "$source_dir/README.md")
+    [ -n "$install_command" ] || fail 'README has no install command'
     scratch=$(pwd -P)
     archive=$scratch/init-repo.tar.gz
     git -C "$source_dir" archive --worktree-attributes --format=tar.gz --prefix=init-repo-revision/ HEAD > "$archive"
@@ -33,10 +31,14 @@ main() {
 #!/bin/sh
 set -eu
 for arg do
-    if [ "$arg" = https://github.com/mikezangus/init-repo/archive/refs/heads/master.tar.gz ]; then
-        cat -- "$TEST_ARCHIVE"
-        exit "$TEST_DOWNLOAD_STATUS"
-    fi
+    case "$arg" in
+        https://raw.githubusercontent.com/mikezangus/init-repo/refs/heads/master/install.sh)
+            cat -- "$TEST_INSTALLER"
+            exit "$TEST_INSTALLER_STATUS" ;;
+        https://github.com/mikezangus/init-repo/archive/refs/heads/master.tar.gz)
+            cat -- "$TEST_ARCHIVE"
+            exit "$TEST_DOWNLOAD_STATUS" ;;
+    esac
 done
 exit 1
 TRANSPORT
@@ -44,15 +46,22 @@ TRANSPORT
     PATH=$scratch/transport:$PATH
     TEST_ARCHIVE=$archive
     TEST_DOWNLOAD_STATUS=0
-    export PATH TEST_ARCHIVE TEST_DOWNLOAD_STATUS
+    TEST_INSTALLER=$source_dir/install.sh
+    TEST_INSTALLER_STATUS=1
+    export PATH TEST_ARCHIVE TEST_DOWNLOAD_STATUS TEST_INSTALLER TEST_INSTALLER_STATUS
     cd client
-    stream_installer
+    if sh -c "$install_command"; then fail 'failed bootstrap transfer reported success'; fi
+    [ ! -e "$PREFIX/bin/init-repo" ] || fail 'command ran after a failed bootstrap transfer'
+    TEST_INSTALLER_STATUS=0
+    sh -c "$install_command"
     check_cleanup
+    printf '\n' >> "$PREFIX/bin/init-repo"
+    cp "$PREFIX/bin/init-repo" "$scratch/previous-command"
     printf '\nPrevious installation\n' >> "$PREFIX/share/init-repo/AGENTS.md"
     cp "$PREFIX/share/init-repo/AGENTS.md" "$scratch/previous-instructions"
 
     TEST_DOWNLOAD_STATUS=1
-    if stream_installer; then fail 'failed transfer reported success'; fi
+    if sh -c "$install_command"; then fail 'failed transfer reported success'; fi
     cmp "$scratch/previous-instructions" "$PREFIX/share/init-repo/AGENTS.md"
     check_cleanup
 
@@ -60,9 +69,25 @@ TRANSPORT
     TEST_ARCHIVE=$scratch/truncated.tar.gz
     size=$(wc -c < "$archive")
     head -c "$((size / 2))" "$archive" > "$TEST_ARCHIVE"
-    if stream_installer; then fail 'truncated archive reported success'; fi
+    if sh -c "$install_command"; then fail 'truncated archive reported success'; fi
     cmp "$scratch/previous-instructions" "$PREFIX/share/init-repo/AGENTS.md"
     check_cleanup
+
+    mkdir "$scratch/package"
+    tar -xzf "$archive" -C "$scratch/package"
+    hook=$scratch/package/init-repo-revision/.githooks/commit-msg
+    for state in disabled empty missing; do
+        case "$state" in
+            disabled) chmod -x "$hook" ;;
+            empty) chmod +x "$hook"; : > "$hook" ;;
+            missing) rm "$hook" ;;
+        esac
+        tar -czf "$TEST_ARCHIVE" -C "$scratch/package" init-repo-revision
+        if sh -c "$install_command"; then fail "installed an archive containing a $state commit hook"; fi
+        cmp "$scratch/previous-command" "$PREFIX/bin/init-repo"
+        cmp "$scratch/previous-instructions" "$PREFIX/share/init-repo/AGENTS.md"
+        check_cleanup
+    done
 
     rm -- "$archive" "$TEST_ARCHIVE"
     cd "$scratch"

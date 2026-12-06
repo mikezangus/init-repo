@@ -5,5 +5,5 @@ set -eu
 for destination do :; done
 if [ "$destination" = "$INTERRUPT_AFTER" ] && [ -e "$INTERRUPT_REQUEST" ]; then
     rm -- "$INTERRUPT_REQUEST"
-    kill -TERM "$PPID"
+    kill -s "${INTERRUPT_SIGNAL:-TERM}" "$PPID"
 fi
