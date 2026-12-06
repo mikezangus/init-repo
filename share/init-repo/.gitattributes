@@ -1,4 +1,5 @@
 # https://git-scm.com/docs/gitattributes#_description
 
 .githooks/* text eol=lf
+*.md diff=markdown
 Makefile text eol=lf
