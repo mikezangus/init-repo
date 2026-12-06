@@ -36,7 +36,6 @@ can_activate_hooks() {
     fi
 
     [ -d .githooks ] && [ ! -L .githooks ] || return 1
-    [ -f .githooks/pre-commit ] || return 1
     git diff --quiet -- .githooks &&
         git diff --cached --no-renames --quiet --diff-filter=D -- .githooks || return 1
     for hook in .githooks/* .githooks/.[!.]* .githooks/..?*; do

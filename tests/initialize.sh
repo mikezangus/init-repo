@@ -191,6 +191,22 @@ for setup in samples disabled; do
     fi
 done
 
+for setup in empty partial; do
+    cd "$scratch"
+    git init -q "unfinished-hooks-$setup"
+    cd "unfinished-hooks-$setup"
+    mkdir .githooks
+    if [ "$setup" = partial ]; then
+        cp "$PREFIX/share/init-repo/.githooks/commit-msg" .githooks/
+    fi
+    "$init"
+    for hook in pre-commit pre-merge-commit commit-msg; do
+        [ -x ".githooks/$hook" ] || fail "initialization left $hook missing from the $setup hook directory"
+    done
+    if git commit --allow-empty -qm 'Plain subject'; then fail "starter hooks stayed inactive after $setup setup"; fi
+    git commit --allow-empty -qm 'test: complete starter hooks'
+done
+
 cd "$scratch"
 git init -q previous
 cd previous
@@ -235,7 +251,7 @@ for deletion in staged unstaged; do
     [ "$(git status --porcelain -- .githooks)" = "$before" ] || fail "changed $deletion deletion of the merge hook"
 done
 
-for state in edited disabled deleted symlink extra-file extra-link extra-dir inherited worktrees; do
+for state in edited disabled deleted unstaged-removal symlink extra-file extra-link extra-dir inherited worktrees; do
     cd "$scratch"
     git clone -q previous "hooks-$state"
     cd "hooks-$state"
@@ -243,7 +259,8 @@ for state in edited disabled deleted symlink extra-file extra-link extra-dir inh
     case "$state" in
         edited) printf 'exit 0\n' >> .githooks/pre-commit; git add .githooks/pre-commit ;;
         disabled) chmod -x .githooks/pre-commit; git add .githooks/pre-commit ;;
-        deleted) git rm -q .githooks/pre-commit ;;
+        deleted) git rm -q .githooks/pre-commit; mkdir -p .githooks ;;
+        unstaged-removal) rm .githooks/pre-commit ;;
         symlink) mv .githooks/pre-commit original; ln -s ../original .githooks/pre-commit ;;
         extra-file) touch .githooks/.settings ;;
         extra-link) ln -s missing .githooks/post-checkout ;;

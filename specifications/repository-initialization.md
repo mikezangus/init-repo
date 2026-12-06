@@ -12,6 +12,8 @@ In a single-worktree repository with the default hook setup, install and activat
 
 A default hooks directory containing only Git's `.sample` files qualifies for starter hook activation. If the directory contains a disabled hook such as a non-executable `commit-msg`, preserve the hook and leave Git using that directory. [Git hook lookup and execute permissions](https://git-scm.com/docs/githooks#_description) · [Git's sample hook names](https://git-scm.com/docs/git-init#_template_directory) · [Commit behavior before and after initialization](../tests/initialize.sh)
 
+If setup stops after creating `.githooks/` or copying some of the starter hooks, rerunning `init-repo` must complete installation and activate them when the hook setup still qualifies for activation. [Interrupted hook setup cases](../tests/initialize.sh)
+
 ## Rerunning initialization
 
 Once initialization succeeds, running the same version again with unchanged inputs must leave the working tree, Git index, and branch tip unchanged. [Checkout acceptance test](../tests/initialize-checkout.sh)
