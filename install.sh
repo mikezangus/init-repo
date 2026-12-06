@@ -12,12 +12,15 @@ cleanup() {
         fi
         rm -f -- "$command_stage" || return 1
     fi
-    rm -rf -- "$stage"
+    rm -rf -- "$stage" || return 1
+    if [ -n "$download" ]; then
+        rm -rf -- "$download"
+    fi
 }
 
-main() {
+install_from_directory() {
+    source_dir=$1
     prefix=${PREFIX:-$HOME/.local}
-    source_dir=$(CDPATH='' cd -P -- "$(dirname -- "$0")" && pwd)
     package="$prefix/share/init-repo"
     stage="$prefix/share/.init-repo-install"
     command_stage=
@@ -46,6 +49,24 @@ main() {
     mv -- "$stage/templates" "$package"
     mv -f -- "$command_stage" "$prefix/bin/init-repo"
     printf 'installed %s\n' "$prefix/bin/init-repo"
+}
+
+main() {
+    download=
+    if [ "${0##*/}" = install.sh ]; then
+        checkout=$(CDPATH='' cd -P -- "$(dirname -- "$0")" && pwd)
+        if [ -f "$checkout/bin/init-repo" ] && [ -d "$checkout/share/init-repo" ]; then
+            install_from_directory "$checkout"
+            return
+        fi
+    fi
+
+    download=$(mktemp -d)
+    trap 'rm -rf -- "$download"' EXIT
+    trap 'exit 1' HUP INT TERM
+    curl -fsSL https://github.com/mikezangus/init-repo/archive/refs/heads/master.tar.gz > "$download/package.tar.gz"
+    tar -xzf "$download/package.tar.gz" -C "$download" --strip-components=1
+    install_from_directory "$download"
 }
 
 main "$@"

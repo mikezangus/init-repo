@@ -6,17 +6,8 @@
 
 ## Install
 
-Sign in to the GitHub CLI with an account that can read this private repository. Run this from any directory.
-
 ```sh
-(
-  set -e
-  package=$(mktemp -d)
-  trap 'rm -rf "$package"' EXIT
-  gh api repos/mikezangus/init-repo/tarball > "$package/init-repo.tar.gz"
-  tar -xzf "$package/init-repo.tar.gz" -C "$package" --strip-components=1
-  "$package/install.sh"
-)
+curl -fsSL https://raw.githubusercontent.com/mikezangus/init-repo/master/install.sh | sh
 ```
 
 The command installs to `$HOME/.local/bin`. Add that directory to `PATH` if needed. To use another prefix, set `PREFIX` in the environment before installing. Run the same command to update.
