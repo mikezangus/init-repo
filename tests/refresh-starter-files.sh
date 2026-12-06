@@ -129,14 +129,16 @@ WORKFLOW
     cp .githooks/pre-commit "$TMPDIR/local-hook"
     printf '\nexit 0\n' >> "$starter/.githooks/pre-commit"
     "$package/install.sh"
-    if ! "$init" > "$TMPDIR/hook-log" 2>&1; then
-        grep -F .githooks/pre-commit "$TMPDIR/hook-log" >/dev/null || fail 'unexpected failure checking custom hook'
-    fi
+    if "$init" > "$TMPDIR/hook-log" 2>&1; then fail 'conflicting hook edits reported success'; fi
+    grep -F .githooks/pre-commit "$TMPDIR/hook-log" >/dev/null || fail 'hook conflict did not identify the file'
     cmp "$TMPDIR/local-hook" .githooks/pre-commit
     [ -x .githooks/pre-commit ] || fail 'changed the executable mode of a custom hook'
     if git config --get core.hooksPath; then fail 'activated the customized hook directory'; fi
     git commit --allow-empty -qm 'Plain subject'
     [ ! -e .git/local-hook-ran ] || fail 'Git ran the previously inactive hook'
+    "$init"
+    cmp "$TMPDIR/local-hook" .githooks/pre-commit
+    if git config --get core.hooksPath; then fail 'activated a customized hook after acknowledging the conflict'; fi
 
     cd "$scratch"
     git init -q private

@@ -109,7 +109,8 @@ TRANSPORT
     cd project
     "$PREFIX/bin/init-repo"
     cmp "$scratch/previous-instructions" AGENTS.md
-    [ -s specifications/README.md ] || fail 'missing specification guide'
+    git -C "$source_dir" show HEAD:share/init-repo/specifications/README.md > "$scratch/release-guide"
+    cmp "$scratch/release-guide" specifications/README.md || fail 'installed guide differs from the release'
     git config user.name Tester
     git config user.email test@example.invalid
     git add .
