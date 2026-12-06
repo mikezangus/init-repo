@@ -8,7 +8,8 @@ source_dir=$2
 
 git init -qb main project
 cd project
-"$source_dir/bin/init-repo"
+"$source_dir/install.sh"
+"$PREFIX/bin/init-repo"
 git config user.email tester@example.invalid
 git config user.name Tester
 git add .

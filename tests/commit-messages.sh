@@ -15,7 +15,8 @@ git -c init.defaultBranch=main init -q "$HOME/project"
 cd "$HOME/project"
 git config user.name Tester
 git config user.email test@example.invalid
-git config core.hooksPath "$source_dir/share/init-repo/.githooks"
+"$source_dir/install.sh"
+"$PREFIX/bin/init-repo"
 
 accept() {
     git commit --allow-empty -qm "$1" || fail "rejected valid message [$1]"
