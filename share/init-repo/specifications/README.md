@@ -2,7 +2,7 @@
 
 # Specifications
 
-This directory holds the project's requirements. Add a requirement when a stakeholder need, an applicable rule, or a project decision establishes a behavior or property the system must have. State when it must hold and how to verify it. [NASA Systems Engineering Handbook, §4.2.1.2](https://www.nasa.gov/reference/4-2-technical-requirements-definition/#hds-sidebar-nav-3)
+This directory holds the project's requirements. A person implementing a change and a person reviewing it should be able to tell which outcomes the project requires and which it permits. Record a requirement when a stakeholder need, an applicable rule, or a project decision establishes a behavior or property the system must have. [NASA Systems Engineering Handbook, §4.2.1.2](https://www.nasa.gov/reference/4-2-technical-requirements-definition/#hds-sidebar-nav-3) · [W3C on specifying conformance](https://www.w3.org/TR/2005/REC-qaframe-spec-20050817/#specifying-conformance)
 
 ## How to establish a requirement
 
@@ -26,7 +26,7 @@ For a behavior, name what must act and state its required response. Include the 
 
 State the rule once, in the specification for the behavior or property it governs. Link other specifications to that rule where they depend on it. [NASA on removing redundant requirements, §4.2.1.2.4](https://www.nasa.gov/reference/4-2-technical-requirements-definition/#hds-sidebar-nav-3) · [NASA on tracing related requirements, §6.2.1.2.3](https://www.nasa.gov/reference/6-2-requirements-management/#hds-sidebar-nav-4)
 
-When a project uses a schema or grammar to specify valid inputs, put the constraints it can express in that definition and link to it. When prose and a formal definition cover the same case, say which governs and correct any disagreement. [W3C on formal languages, Good Practice 11](https://www.w3.org/TR/2005/REC-qaframe-spec-20050817/#formal-language-gp)
+When a project uses a schema, grammar, or other formal definition for part of its contract, put the constraints it can express there and link to it. Use prose for additional behavior the project requires, such as what a service must do after returning a particular response. Where prose and a formal definition overlap, say which governs and correct any disagreement. [W3C on formal languages, Good Practice 11](https://www.w3.org/TR/2005/REC-qaframe-spec-20050817/#formal-language-gp)
 
 Define terms that affect the result. Specify permitted outcomes, including what must hold after a failure where relevant. [W3C on terminology](https://www.w3.org/TR/2005/REC-qaframe-spec-20050817/#define-terms-principle) · [W3C on permitted values](https://www.w3.org/TR/2005/REC-qaframe-spec-20050817/#constraints-gp) · [W3C on error handling](https://www.w3.org/TR/2005/REC-qaframe-spec-20050817/#error-handling-gp)
 
@@ -42,10 +42,10 @@ Derive a case and its acceptable results from the requirement or its source befo
 
 Check boundaries and interactions between conditions. Use a decision table when the acceptable result depends on a combination of conditions that prose leaves unclear. [ISTQB on boundary values and decision tables, §§4.2.2–3](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=40)
 
-Identify how to verify the requirement by test, inspection, analysis, or demonstration. [NASA on verification methods, §5.3.1.2](https://www.nasa.gov/reference/5-3-product-verification/#hds-sidebar-nav-6)
+Identify how to verify the requirement by test, inspection, analysis, or demonstration. If the outcome depends on a capability outside the system, state that assumption and check it against the intended environment. [NASA on verification methods, §5.3.1.2](https://www.nasa.gov/reference/5-3-product-verification/#hds-sidebar-nav-6) · [Gunter et al. on environmental assumptions, §§3–4](https://egunter.cs.illinois.edu/papers/ICRE2000.pdf#page=3)
 
 If reasonable readings produce incompatible results, record the case and what settles it. Correct the wording or expected result as warranted. When a requirement changes, review the affected requirements and checks, and record the outcome. [ISTQB on resolving review findings, §3.2.2](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=35) · [NASA on the impact and disposition of changes, §6.2.1.2.4–6](https://www.nasa.gov/reference/6-2-requirements-management/#hds-sidebar-nav-4)
 
 ## How to review the requirements together
 
-Start from the approved needs in scope and find the requirements that cover each one. Where rules overlap, apply them to the same case and check that one implementation can satisfy them together. Take any uncovered need, conflicting outcome, or assumption that affects acceptance to the person responsible for that need. [NASA on validating requirements against stakeholder expectations, §4.2.1.2.4](https://www.nasa.gov/reference/4-2-technical-requirements-definition/#hds-sidebar-nav-3) · [INCOSE on completeness, consistency, and feasibility of a set, C10–C12](https://www.incose.org/wp-content/uploads/legacy/working-groups/requirements-wg/guidetowritingrequirements/incose_rwg_gtwr_v4_summary_sheet.pdf#page=2)
+Start from the approved needs in scope and find the requirements that cover each one. Walk through a representative task from the user's starting conditions to the result they need. For each promised outcome, locate the requirement that establishes it and identify what would show it was met. Where rules overlap, check that one implementation can satisfy them together. Take any uncovered need, conflicting outcome, or unresolved assumption that affects acceptance to the person responsible for that need. [NASA on operational scenarios and requirements validation, §4.2.1.2](https://www.nasa.gov/reference/4-2-technical-requirements-definition/#hds-sidebar-nav-3) · [INCOSE on completeness, consistency, and feasibility of a set, C10–C12](https://www.incose.org/wp-content/uploads/legacy/working-groups/requirements-wg/guidetowritingrequirements/incose_rwg_gtwr_v4_summary_sheet.pdf#page=2)
