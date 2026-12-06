@@ -10,7 +10,10 @@ fail() {
 command -v git >/dev/null || fail 'Git is required'
 bin_dir=$(CDPATH= cd -P -- "$(dirname -- "$0")" && pwd)
 template_root=$(CDPATH= cd -P -- "${REPO_TEMPLATE_ROOT:-$bin_dir/../share/init-repo}" && pwd)
-[ -x "$template_root/.githooks/pre-commit" ] || fail 'the pre-commit template is missing or not executable'
+for hook in pre-commit commit-msg; do
+    [ -f "$template_root/.githooks/$hook" ] && [ -x "$template_root/.githooks/$hook" ] ||
+        fail "the $hook template is missing or not executable"
+done
 
 if git rev-parse --git-dir >/dev/null 2>&1; then
     root=$(git rev-parse --show-toplevel 2>/dev/null) || fail 'a working tree is required'
@@ -29,24 +32,27 @@ occupied() {
 }
 
 can_activate_hooks() {
-    if git config --get core.hooksPath >/dev/null ||
-        [ "$(git worktree list --porcelain | grep -c '^worktree ')" -ne 1 ]; then
-        return 1
+    [ "$(git worktree list --porcelain | grep -c '^worktree ')" -eq 1 ] || return 1
+
+    if setting=$(git config --show-scope --get core.hooksPath); then
+        [ "$setting" = "$(printf 'local\t.githooks')" ] || return 1
+    else
+        default_hooks=$(git rev-parse --git-path hooks)
+        for hook in "$default_hooks"/*; do
+            case "$hook" in *.sample) continue ;; esac
+            if [ -f "$hook" ] && [ -x "$hook" ]; then return 1; fi
+        done
+        if ! occupied .githooks; then return 0; fi
     fi
 
-    default_hooks=$(git rev-parse --git-path hooks)
-    for hook in "$default_hooks"/*; do
-        case "$hook" in *.sample) continue ;; esac
-        if [ -f "$hook" ] && [ -x "$hook" ]; then return 1; fi
-    done
-
-    if ! occupied .githooks; then return 0; fi
     [ -d .githooks ] && [ ! -L .githooks ] || return 1
-    [ -f .githooks/pre-commit ] && [ ! -L .githooks/pre-commit ] &&
-        [ -x .githooks/pre-commit ] &&
-        cmp -s "$template_root/.githooks/pre-commit" .githooks/pre-commit || return 1
-    for hook in .githooks/*; do
-        [ "$hook" = .githooks/pre-commit ] || return 1
+    [ -f .githooks/pre-commit ] || return 1
+    git diff --quiet -- .githooks &&
+        git diff --cached --no-renames --quiet --diff-filter=D -- .githooks || return 1
+    for hook in .githooks/* .githooks/.[!.]* .githooks/..?*; do
+        [ -e "$hook" ] || [ -L "$hook" ] || continue
+        [ -f "$hook" ] && [ ! -L "$hook" ] && [ -x "$hook" ] &&
+            [ -f "$template_root/$hook" ] && cmp -s "$template_root/$hook" "$hook" || return 1
     done
 }
 
@@ -88,8 +94,10 @@ activate_hooks=no
 if can_activate_hooks; then activate_hooks=yes; fi
 copy_tree "$template_root"
 if [ "$activate_hooks" = yes ]; then
-    git config --local core.hooksPath .githooks
-    printf 'enabled .githooks in this clone\n'
+    if ! git config --get core.hooksPath >/dev/null; then
+        git config --local core.hooksPath .githooks
+    fi
+    printf 'using .githooks in this clone\n'
 else
     printf 'kept existing Git hook setup\n'
 fi

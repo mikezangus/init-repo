@@ -1,0 +1,29 @@
+#!/bin/sh
+set -eu
+
+cleanup=verbatim
+if [ "${GIT_EDITOR-}" != : ]; then
+    cleanup=$(git config --get commit.cleanup || printf '%s\n' default)
+fi
+
+case "$cleanup" in
+    default|strip) message=$(git stripspace --strip-comments < "$1") ;;
+    *) message=$(cat -- "$1") ;;
+esac
+
+if ! printf '%s\n' "$message" | awk '
+    BEGIN {
+        type = "[^()!:[:space:]]+"
+        scope = "\\([^()]*[^()[:space:]][^()]*\\)"
+        prefix = "^" type "(" scope ")?!?: "
+    }
+    { sub(/\r$/, "") }
+    NR == 1 && (!sub(prefix, "") || $0 !~ /[^[:space:]]/) { exit 1 }
+    NR == 2 && $0 ~ /[^[:space:]]/ { exit 1 }
+'; then
+    printf '%s\n' \
+        'Use a subject such as fix: handle empty input or fix(parser)!: require a header.' \
+        'Separate any body or footers from the subject with a blank line.' \
+        'https://www.conventionalcommits.org/en/v1.0.0/#specification' >&2
+    exit 1
+fi

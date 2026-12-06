@@ -38,7 +38,7 @@ for file in README.md AGENTS.md specifications/README.md .gitignore .gitattribut
 done
 make check
 git add -A
-git commit -qm 'Start the project.'
+git commit -qm 'chore: start the project'
 "$init"
 [ -z "$(git status --porcelain --untracked-files=all)" ] || fail 'second initialization changed the worktree'
 
@@ -46,12 +46,12 @@ printf 'staged trailing space \n' > note.txt
 git add note.txt
 printf 'clean worktree\n' > note.txt
 before=$(git rev-parse HEAD)
-if git commit -qm 'Add a note.'; then
+if git commit -qm 'docs: add a note'; then
     fail 'ordinary commit accepted staged trailing whitespace'
 fi
 [ "$(git rev-parse HEAD)" = "$before" ] || fail 'rejected commit advanced HEAD'
 git add note.txt
-git commit -qm 'Add a note.'
+git commit -qm 'docs: add a note'
 
 mkdir nested
 cd nested
@@ -62,11 +62,13 @@ cd "$scratch"
 git clone -q 'new project' clone
 cd clone
 [ -x .githooks/pre-commit ] || fail 'fresh clone lacks executable tracked pre-commit hook'
+[ -x .githooks/commit-msg ] || fail 'fresh clone lacks executable tracked commit-msg hook'
 "$init"
 [ -z "$(git status --porcelain --untracked-files=all)" ] || fail 'activating the hook modified cloned project files'
+if git commit --allow-empty -qm 'Edit the cloned note.'; then fail 'clone accepted a malformed subject'; fi
 printf 'cloned trailing space \n' > note.txt
 git add note.txt
-if git commit -qm 'Edit the cloned note.'; then fail 'rerun in clone failed to activate tracked hook'; fi
+if git commit -qm 'docs: edit the cloned note'; then fail 'rerun in clone failed to activate tracked hook'; fi
 
 cd "$scratch"
 git init -q --bare bare.git
@@ -143,4 +145,64 @@ printf '%s\n' '#!/bin/sh' 'exit 1' > .githooks/post-checkout
 chmod +x .githooks/post-checkout
 "$init"
 if git config --get core.hooksPath; then fail 'activated previously inactive custom hooks'; fi
+
+cd "$scratch"
+git init -q previous
+cd previous
+mkdir .githooks
+printf '%s\n' '#!/bin/sh' 'exec git diff --cached --check' > .githooks/pre-commit
+chmod +x .githooks/pre-commit
+git add .githooks
+git commit -qm 'chore: record the original starter hook'
+git config --local core.hooksPath .githooks
+for project in previous previous-clone; do
+    cd "$scratch"
+    if [ "$project" = previous-clone ]; then git clone -q previous "$project"; fi
+    cd "$project"
+    "$init"
+    [ -x .githooks/commit-msg ] || fail "$project did not receive the new hook"
+    if git commit --allow-empty -qm 'Invalid subject'; then fail "$project missed the message check"; fi
+done
+
+for state in edited disabled deleted symlink extra-file extra-link extra-dir inherited worktrees; do
+    cd "$scratch"
+    git clone -q previous "hooks-$state"
+    cd "hooks-$state"
+    git config --local core.hooksPath .githooks
+    case "$state" in
+        edited) printf 'exit 0\n' >> .githooks/pre-commit; git add .githooks/pre-commit ;;
+        disabled) chmod -x .githooks/pre-commit; git add .githooks/pre-commit ;;
+        deleted) git rm -q .githooks/pre-commit ;;
+        symlink) mv .githooks/pre-commit original; ln -s ../original .githooks/pre-commit ;;
+        extra-file) touch .githooks/.settings ;;
+        extra-link) ln -s missing .githooks/post-checkout ;;
+        extra-dir) mkdir .githooks/helpers ;;
+        inherited)
+            git config --local --unset core.hooksPath
+            git config --global core.hooksPath .githooks ;;
+        worktrees) git worktree add -q --detach "$scratch/old-linked" ;;
+    esac
+    "$init"
+    [ ! -e .githooks/commit-msg ] || fail "added a hook to the $state setup"
+    if [ "$state" = inherited ]; then
+        if git config --local --get core.hooksPath; then fail 'shadowed inherited hook configuration'; fi
+        git config --global --unset core.hooksPath
+    fi
+done
+
+for state in edited disabled removed staged-removal; do
+    cd "$scratch"
+    git clone -q 'new project' "message-hook-$state"
+    cd "message-hook-$state"
+    case "$state" in
+        edited) printf 'exit 0\n' >> .githooks/commit-msg; git add .githooks/commit-msg ;;
+        disabled) chmod -x .githooks/commit-msg; git add .githooks/commit-msg ;;
+        removed) rm .githooks/commit-msg ;;
+        staged-removal) git rm -q .githooks/commit-msg ;;
+    esac
+    before=$(git status --porcelain -- .githooks)
+    "$init"
+    [ "$(git status --porcelain -- .githooks)" = "$before" ] || fail "changed $state commit-msg"
+    if git config --get core.hooksPath; then fail "activated hooks with $state commit-msg"; fi
+done
 TEST
