@@ -1,4 +1,4 @@
-<!-- https://agents.md/#why -->
+<!-- https://agents.md/ -->
 
 # Repository instructions
 
