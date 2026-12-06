@@ -23,6 +23,14 @@ touch "$PREFIX/share/init-repo/removed-template"
 init=$PREFIX/bin/init-repo
 [ -x "$init" ] || fail 'installation did not provide executable bin/init-repo'
 
+mkdir incomplete
+cd incomplete
+chmod -x "$PREFIX/share/init-repo/.githooks/pre-merge-commit"
+if "$init"; then fail 'initializer accepted a disabled merge hook template'; fi
+[ -z "$(ls -A)" ] || fail 'initializer changed the project before detecting the disabled template'
+chmod +x "$PREFIX/share/init-repo/.githooks/pre-merge-commit"
+cd "$scratch"
+
 mkdir 'new project'
 cd 'new project'
 "$init"
@@ -63,6 +71,7 @@ git clone -q 'new project' clone
 cd clone
 [ -x .githooks/pre-commit ] || fail 'fresh clone lacks executable tracked pre-commit hook'
 [ -x .githooks/commit-msg ] || fail 'fresh clone lacks executable tracked commit-msg hook'
+[ -x .githooks/pre-merge-commit ] || fail 'fresh clone lacks executable tracked pre-merge-commit hook'
 "$init"
 [ -z "$(git status --porcelain --untracked-files=all)" ] || fail 'activating the hook modified cloned project files'
 if git commit --allow-empty -qm 'Edit the cloned note.'; then fail 'clone accepted a malformed subject'; fi
@@ -164,6 +173,32 @@ for project in previous previous-clone; do
     "$init"
     [ -x .githooks/commit-msg ] || fail "$project did not receive the new hook"
     if git commit --allow-empty -qm 'Invalid subject'; then fail "$project missed the message check"; fi
+done
+
+cd "$scratch"
+git clone -q previous previous-hook-pair
+cd previous-hook-pair
+cp "$source_dir/share/init-repo/.githooks/commit-msg" .githooks/commit-msg
+git add .githooks/commit-msg
+git commit -qm 'chore: record the existing message hook'
+git config --local core.hooksPath .githooks
+"$init"
+[ -x .githooks/pre-merge-commit ] || fail 'initializer did not add the merge check to the existing hook pair'
+git diff --exit-code HEAD -- .githooks/pre-commit .githooks/commit-msg
+
+for deletion in staged unstaged; do
+    cd "$scratch"
+    git clone -q 'new project' "merge-hook-deleted-$deletion"
+    cd "merge-hook-deleted-$deletion"
+    git config --local core.hooksPath .githooks
+    case "$deletion" in
+        staged) git rm -q .githooks/pre-merge-commit ;;
+        unstaged) rm .githooks/pre-merge-commit ;;
+    esac
+    before=$(git status --porcelain -- .githooks)
+    "$init"
+    [ ! -e .githooks/pre-merge-commit ] || fail "recreated $deletion deletion of the merge hook"
+    [ "$(git status --porcelain -- .githooks)" = "$before" ] || fail "changed $deletion deletion of the merge hook"
 done
 
 for state in edited disabled deleted symlink extra-file extra-link extra-dir inherited worktrees; do

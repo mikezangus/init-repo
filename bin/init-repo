@@ -79,7 +79,7 @@ main() {
     command -v git >/dev/null || fail 'Git is required'
     bin_dir=$(CDPATH='' cd -P -- "$(dirname -- "$0")" && pwd)
     template_root=$(CDPATH='' cd -P -- "${REPO_TEMPLATE_ROOT:-$bin_dir/../share/init-repo}" && pwd)
-    for hook in commit-msg pre-commit; do
+    for hook in commit-msg pre-commit pre-merge-commit; do
         if [ ! -f "$template_root/.githooks/$hook" ] || [ ! -x "$template_root/.githooks/$hook" ]; then
             fail "the $hook template is missing or not executable"
         fi

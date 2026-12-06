@@ -39,3 +39,4 @@ test:
 	./tests/commit-messages.sh
 	./tests/initialize.sh
 	./tests/install-interruption.sh
+	./tests/merge-hooks.sh

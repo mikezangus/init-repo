@@ -18,7 +18,7 @@ For an existing project, run `init-repo` from the root of the working tree. It p
 
 ## Checks in a generated project
 
-Run `make check` to find whitespace errors and conflict markers introduced by staged changes or unstaged edits to tracked files. With the starter hooks enabled, Git checks the staged changes before an ordinary commit. To check work already committed on a branch, run `git diff --check BASE...HEAD` with the intended base branch or commit. [Git diff](https://git-scm.com/docs/git-diff)
+Run `make check` to find whitespace errors and conflict markers introduced by staged changes or unstaged edits to tracked files. With the starter hooks enabled, Git checks the staged changes before an ordinary commit and before creating an automatic merge commit. To check work already committed on a branch, run `git diff --check BASE...HEAD` with the intended base branch or commit. [Git diff](https://git-scm.com/docs/git-diff)
 
 The commit-message hook checks the Conventional Commits subject and the blank line before a body or footer. Git's default merge subjects and temporary autosquash subjects fail this check. To supply a merge subject, use a command such as `git merge --no-ff -m 'merge: integrate the parser changes' feature`. [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/#specification) · [Git hooks](https://git-scm.com/docs/githooks)
 
