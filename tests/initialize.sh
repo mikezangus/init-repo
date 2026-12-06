@@ -45,6 +45,7 @@ git commit -qm 'chore: start the project'
 printf 'staged trailing space \n' > note.txt
 git add note.txt
 printf 'clean worktree\n' > note.txt
+if make check; then fail 'make check accepted staged trailing whitespace'; fi
 before=$(git rev-parse HEAD)
 if git commit -qm 'docs: add a note'; then
     fail 'ordinary commit accepted staged trailing whitespace'
@@ -52,6 +53,11 @@ fi
 [ "$(git rev-parse HEAD)" = "$before" ] || fail 'rejected commit advanced HEAD'
 git add note.txt
 git commit -qm 'docs: add a note'
+
+printf '<<<<<<< unresolved\n' >> note.txt
+if make check; then fail 'make check accepted an unstaged conflict marker'; fi
+git restore -- note.txt
+make check
 
 mkdir nested
 cd nested
