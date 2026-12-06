@@ -7,7 +7,7 @@
 ## Install
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/mikezangus/init-repo/master/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/mikezangus/init-repo/refs/heads/master/install.sh | sh
 ```
 
 The command installs to `$HOME/.local/bin`. Add that directory to `PATH` if needed. To use another prefix, set `PREFIX` in the environment before installing. Run the same command to update.
@@ -15,11 +15,5 @@ The command installs to `$HOME/.local/bin`. Add that directory to `PATH` if need
 ## Initialize a project
 
 Run `init-repo` in the directory where the project should live. In an existing Git repository, run it from the root of the working tree.
-
-```sh
-mkdir my-project
-cd my-project
-init-repo
-```
 
 Existing files, symlinks, and tracked deletions are preserved. Projects with custom hooks keep their setup.
