@@ -1,1 +1,1 @@
-<!-- https://google.github.io/styleguide/docguide/READMEs.html#what-to-put-in-your-readme -->
+<!-- https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes#about-readmes -->
