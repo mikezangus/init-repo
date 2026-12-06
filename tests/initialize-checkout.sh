@@ -9,6 +9,11 @@ git clone -q --no-local -- "$2" checkout
 cd checkout
 git config user.name Tester
 git config user.email test@example.invalid
+if [ "$(git ls-files -- BSDmakefile GNUmakefile Makefile makefile)" != Makefile ]; then
+    printf 'FAIL: expected Makefile as the only root Make entry point\n' >&2
+    exit 1
+fi
+make -f Makefile check-document-references
 ./install.sh
 (
     cd "$PREFIX/share/init-repo"
