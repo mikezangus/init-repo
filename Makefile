@@ -7,11 +7,10 @@
 # Sort target rules and variable definitions alphabetically where order has no effect.
 # Write prerequisite lists with one prerequisite per line.
 
-.DEFAULT_GOAL := check
+include share/init-repo/Makefile
 
 .SUFFIXES:
 
-.PHONY: check
 check: \
 	check-document-references \
 	check-local-links \
@@ -26,14 +25,15 @@ check-document-references:
 check-local-links:
 	lychee --include-fragments=anchor-only --no-progress --offline \
 		'*.md' \
-		'share/init-repo/**/*.md'
+		'share/init-repo/**/*.md' \
+		'specifications/**/*.md'
 
 .PHONY: check-shell
 check-shell:
 	shellcheck \
+		.githooks/* \
 		bin/init-repo \
 		install.sh \
-		share/init-repo/.githooks/* \
 		tests/*.sh
 
 .PHONY: test

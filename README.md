@@ -24,4 +24,6 @@ The commit-message hook checks the Conventional Commits subject and the blank li
 
 ## Check the initializer
 
-In this checkout, `make check` lints the shell scripts, checks the opening references and local Markdown links, and tests installation, reruns, commits, and merges in temporary repositories. It requires Git, GNU Make, ShellCheck, and lychee on `PATH`. [ShellCheck](https://github.com/koalaman/shellcheck) · [lychee](https://github.com/lycheeverse/lychee)
+After cloning this repository, run `./bin/init-repo` from its root to enable the starter hooks in this checkout.
+
+Here, `make check` also lints the shell scripts, checks the opening references and local Markdown links, and tests installation, reruns, commits, and merges in temporary repositories. It requires Git, GNU Make, ShellCheck, and lychee on `PATH`. [ShellCheck](https://github.com/koalaman/shellcheck) · [lychee](https://github.com/lycheeverse/lychee)
