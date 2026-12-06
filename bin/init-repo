@@ -16,9 +16,11 @@ path_exists_or_is_tracked() {
 }
 
 has_tracked_root_readme() {
-    set -- ':(top,glob,icase)README' ':(top,glob,icase)README.*'
-    [ -n "$(git ls-files -- "$@")" ] ||
-        ! git diff --cached --quiet --no-renames --diff-filter=D -- "$@"
+    set -- ':(top,glob,icase)README' ':(top,glob,icase)README.*' ':(top,glob,exclude)*/**'
+    {
+        git ls-files --stage -- "$@"
+        git diff --cached --raw --no-renames --diff-filter=D -- "$@"
+    } | grep -Eq '^:?(100[0-7]{3}|120000) '
 }
 
 can_activate_hooks() {
@@ -53,7 +55,7 @@ copy_missing_templates() (
             .githooks) [ "$activate_hooks" = yes ] || continue ;;
             README.md)
                 for existing in [Rr][Ee][Aa][Dd][Mm][Ee] [Rr][Ee][Aa][Dd][Mm][Ee].*; do
-                    if [ -e "$existing" ] || [ -L "$existing" ]; then
+                    if [ -f "$existing" ] || [ -L "$existing" ]; then
                         printf 'kept %s\n' "$existing"
                         continue 2
                     fi

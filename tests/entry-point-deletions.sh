@@ -27,8 +27,8 @@ main() {
     cd project
     git config user.name Tester
     git config user.email test@example.invalid
-    mkdir nested
-    touch nested/README.txt README-old rEaDmE.rst GNUmakefile
+    mkdir nested README.assets README
+    touch nested/README.txt README.assets/diagram.txt README/example.txt README-old rEaDmE.rst GNUmakefile
     git add .
     git commit -qm 'test: record project entry points'
 
@@ -39,7 +39,7 @@ main() {
     git add -u
     git commit -qm 'test: remove project entry points'
     "$PREFIX/bin/init-repo"
-    [ -f README.md ] || fail 'committed deletion, nested README, or near name blocked the default README'
+    [ -f README.md ] || fail 'a removed README or an unrelated file or directory blocked the default README'
     [ -f Makefile ] || fail 'committed deletion blocked the default Makefile'
 
     cd "$scratch"
@@ -49,6 +49,18 @@ main() {
     git add readme makefile
     rm readme makefile
     check_pending_deletions 'unstaged deletions before the first commit' readme makefile
+
+    cd "$scratch"
+    git init -q linked-readme
+    cd linked-readme
+    touch guide.txt
+    ln -s guide.txt README.txt
+    "$PREFIX/bin/init-repo"
+    [ ! -e README.md ] || fail 'added a second README alongside a linked README'
+    rm guide.txt
+    "$PREFIX/bin/init-repo"
+    [ ! -e README.md ] || fail 'added a second README alongside a dangling README link'
+    [ "$(readlink README.txt)" = guide.txt ] || fail 'changed the README symlink'
 }
 
 main "$@"
