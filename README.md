@@ -31,8 +31,4 @@ cd my-project
 init-repo
 ```
 
-Existing files, symlinks, and tracked deletions are preserved. After cloning an initialized project, run `init-repo` to enable its starter hooks in that checkout. Projects with custom hooks keep their setup.
-
-## Develop the initializer
-
-From a source checkout, run `./bin/init-repo` to enable the hooks. Run `make check` to check the shell scripts and Markdown and exercise the installer and generated projects. The suite uses Git, GNU Make, ShellCheck, and lychee.
+Existing files, symlinks, and tracked deletions are preserved. Projects with custom hooks keep their setup.

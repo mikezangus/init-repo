@@ -16,4 +16,6 @@ Write the installed command, installer, and hooks for `/bin/sh`. In a script wit
 
 ## Tests
 
+Run `make check` in the initializer checkout. The suite uses Git, GNU Make, ShellCheck, and lychee.
+
 Run acceptance tests through the installer, installed command, Make, or Git operation that the requirement describes. Use the [test runner](tests/run-in-test-directory.sh) for a temporary working directory, home directory, and installation prefix. For a preservation requirement, establish the original contents or Git state before running the command and compare afterward. [Google on testing through public APIs](https://abseil.io/resources/swe-book/html/ch12.html#test_via_public_apis)
