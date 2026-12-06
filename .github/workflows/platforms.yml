@@ -22,6 +22,17 @@ jobs:
           persist-credentials: false
       - name: Test with the operating system's tools
         run: PATH=/usr/bin:/bin:/usr/sbin:/sbin /usr/bin/make -j4 test
+      - name: Install from the public README
+        if: github.event_name == 'push'
+        run: |
+          export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+          export PREFIX="$RUNNER_TEMP/published tools"
+          installer=$(awk '/^```sh$/ { getline; print; exit }' README.md)
+          test -n "$installer"
+          cd "$(mktemp -d)"
+          sh -c "$installer"
+          "$PREFIX/bin/init-repo"
+          make check
 
   wsl:
     name: Windows with Ubuntu on WSL 2
