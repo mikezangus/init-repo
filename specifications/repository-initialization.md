@@ -1,5 +1,7 @@
 # Repository initialization
 
+The same install command, initializer, and Git hooks must work on macOS and Linux on x86-64 and ARM64, and inside Ubuntu on WSL 2 using its Linux filesystem. The acceptance suites exercise the same public commands in each environment. [Supported environments](../README.md#install) · [Platform tests](../.github/workflows/platforms.yml) · [Microsoft on WSL filesystems](https://learn.microsoft.com/en-us/windows/wsl/filesystems)
+
 ## Adding starter files
 
 At the root of an existing working tree, `init-repo` adds missing starter files. It preserves existing files and symlinks, including dangling links, and leaves staged and unstaged deletions intact. [Project preservation promise](https://github.com/mikezangus/init-repo/blob/f298aad5e8be4d097f53bf23f796e2db55d2e76e/README.md#initialize-a-project) · [Acceptance cases](../tests/initialize.sh)
