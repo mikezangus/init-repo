@@ -6,6 +6,8 @@ This directory holds the project's requirements. Add a requirement when a stakeh
 
 ## How to establish a requirement
 
+State what the specification covers. Identify the boundary when it changes which products, users, or situations a requirement applies to. [W3C on defining scope](https://www.w3.org/TR/2005/REC-qaframe-spec-20050817/#define-scope-principle)
+
 Identify whose need the requirement serves. Trace it to an existing requirement, an applicable external rule, or a decision by someone authorized to make it. If the sources disagree or leave it unclear which outcomes are acceptable, describe a case that distinguishes the possible readings. Ask the person responsible to settle any remaining disagreement or gap before writing the requirement. [NASA on requirement sources, concurrence, and changes, §6.2.1.2.3–4](https://www.nasa.gov/reference/6-2-requirements-management/#hds-sidebar-nav-4) · [Shull, Rus, and Basili on conflicting interpretations, tester procedure](https://www.cs.umd.edu/~basili/publications/journals/J79.pdf#page=5)
 
 Give the basis for each claim where it is made. For an external rule, cite the issuing body's applicable edition and passage. Explain why it applies here. Preserve its conditions and exceptions, including whether the behavior is required, recommended, or optional. [W3C on citing specific provisions](https://www.w3.org/TR/2005/REC-qaframe-spec-20050817/#ref-define-practice) · [W3C on degrees of obligation](https://www.w3.org/TR/2005/REC-qaframe-spec-20050817/#req-opt-conf-principle)
@@ -16,7 +18,11 @@ For a claim that a practice improves an outcome, cite research or project measur
 
 ## How to write a requirement
 
+For a behavior, name what must act and state its required response. Include the triggering event or the state in which the rule applies when either changes the answer. Give independently verifiable obligations separate statements. [EARS requirements patterns](https://alistairmavin.com/ears/) · [INCOSE Guide to Writing Requirements, rule R18](https://www.incose.org/wp-content/uploads/legacy/working-groups/requirements-wg/guidetowritingrequirements/incose_rwg_gtwr_v4_summary_sheet.pdf#page=3)
+
 State the rule once, in the specification for the behavior or property it governs. Link other specifications to that rule where they depend on it. [NASA on removing redundant requirements, §4.2.1.2.4](https://www.nasa.gov/reference/4-2-technical-requirements-definition/#hds-sidebar-nav-3) · [NASA on tracing related requirements, §6.2.1.2.3](https://www.nasa.gov/reference/6-2-requirements-management/#hds-sidebar-nav-4)
+
+When a project uses a schema or grammar to specify valid inputs, put the constraints it can express in that definition and link to it. When prose and a formal definition cover the same case, say which governs and correct any disagreement. [W3C on formal languages, Good Practice 11](https://www.w3.org/TR/2005/REC-qaframe-spec-20050817/#formal-language-gp)
 
 Define terms that affect the result. Specify permitted outcomes, including what must hold after a failure where relevant. [W3C on terminology](https://www.w3.org/TR/2005/REC-qaframe-spec-20050817/#define-terms-principle) · [W3C on permitted values](https://www.w3.org/TR/2005/REC-qaframe-spec-20050817/#constraints-gp) · [W3C on error handling](https://www.w3.org/TR/2005/REC-qaframe-spec-20050817/#error-handling-gp)
 
@@ -28,8 +34,14 @@ If the specification already gives the correct result, fix the code to match it.
 
 Have a reviewer read the requirement and its sources independently. Check that the cited passage or decision supports the whole claim, including its scope. [ISTQB on individual review, §3.2.2](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=35) · [W3C on the scope of a reference](https://www.w3.org/TR/2005/REC-qaframe-spec-20050817/#ref-define-practice)
 
-Derive a case and its acceptable results from the wording. Check boundaries and combinations of conditions that change the answer. [W3C on test assertions](https://www.w3.org/TR/2005/REC-qaframe-spec-20050817/#write-assertion-gp) · [Shull, Rus, and Basili on reviewing from a tester's perspective](https://www.cs.umd.edu/~basili/publications/journals/J79.pdf#page=5) · [ISTQB on combinations of conditions, §4.2.3](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=41)
+Derive a case and its acceptable results from the requirement or its source before comparing them with the implementation. Include a case that distinguishes the required behavior from a plausible wrong result. If several results are permitted, the check must accept each of them. [W3C on test assertions](https://www.w3.org/TR/2005/REC-qaframe-spec-20050817/#write-assertion-gp) · [Shull, Rus, and Basili on alternative interpretations](https://www.cs.umd.edu/~basili/publications/journals/J79.pdf#page=5) · [W3C on permitted values](https://www.w3.org/TR/2005/REC-qaframe-spec-20050817/#constraints-gp)
+
+Check boundaries and interactions between conditions. Use a decision table when the acceptable result depends on a combination of conditions that prose leaves unclear. [ISTQB on boundary values and decision tables, §§4.2.2–3](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=40)
 
 Identify how to verify the requirement by test, inspection, analysis, or demonstration. [NASA on verification methods, §5.3.1.2](https://www.nasa.gov/reference/5-3-product-verification/#hds-sidebar-nav-6)
 
 If reasonable readings produce incompatible results, record the case and what settles it. Correct the wording or expected result as warranted. When a requirement changes, review the affected requirements and checks, and record the outcome. [ISTQB on resolving review findings, §3.2.2](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=35) · [NASA on the impact and disposition of changes, §6.2.1.2.4–6](https://www.nasa.gov/reference/6-2-requirements-management/#hds-sidebar-nav-4)
+
+## How to review the requirements together
+
+Start from the approved needs in scope and find the requirements that cover each one. Where rules overlap, apply them to the same case and check that one implementation can satisfy them together. Take any uncovered need, conflicting outcome, or assumption that affects acceptance to the person responsible for that need. [NASA on validating requirements against stakeholder expectations, §4.2.1.2.4](https://www.nasa.gov/reference/4-2-technical-requirements-definition/#hds-sidebar-nav-3) · [INCOSE on completeness, consistency, and feasibility of a set, C10–C12](https://www.incose.org/wp-content/uploads/legacy/working-groups/requirements-wg/guidetowritingrequirements/incose_rwg_gtwr_v4_summary_sheet.pdf#page=2)
