@@ -32,6 +32,8 @@ main() {
     command_stage=$(mktemp "$prefix/bin/.init-repo.XXXXXXXX")
     install -m 755 "$source_dir/bin/init-repo" "$command_stage"
     cp -R -- "$source_dir/share/init-repo" "$stage/templates"
+    rm -- "$stage/templates/.githooks"
+    cp -RH -- "$source_dir/share/init-repo/.githooks" "$stage/templates/.githooks"
     templates_staged=yes
     if [ -e "$package" ] || [ -L "$package" ]; then
         [ -d "$package" ] && [ ! -L "$package" ] || return 1

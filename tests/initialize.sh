@@ -19,13 +19,17 @@ fail() {
 "$source_dir/install.sh"
 mkdir -p "$PREFIX/share/init-repo/tests"
 touch "$PREFIX/share/init-repo/tests/check-document-references.sh"
-"$source_dir/install.sh"
+mkdir checkout
+cp -R -- "$source_dir/.githooks" "$source_dir/bin" "$source_dir/install.sh" "$source_dir/share" checkout/
+./checkout/install.sh
+mv checkout moved-checkout
 [ ! -e "$PREFIX/share/init-repo/tests" ] || fail 'reinstall shipped tests with the templates'
 init=$PREFIX/bin/init-repo
 [ -x "$init" ] || fail 'installation did not provide executable bin/init-repo'
 
 mkdir incomplete
 cd incomplete
+[ -x "$PREFIX/share/init-repo/.githooks/pre-merge-commit" ] || fail 'installed hooks depend on the source checkout'
 chmod -x "$PREFIX/share/init-repo/.githooks/pre-merge-commit"
 if "$init"; then fail 'initializer accepted a disabled merge hook template'; fi
 [ -z "$(ls -A)" ] || fail 'initializer changed the project before detecting the disabled template'
