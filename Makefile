@@ -3,18 +3,39 @@
 # Rule syntax: https://www.gnu.org/software/make/manual/html_node/Rule-Syntax.html
 # Standard targets: https://www.gnu.org/software/make/manual/html_node/Standard-Targets.html
 
-# Alphabetize independent entries. List multiple prerequisites one per line.
+# Sort target rules and variable definitions alphabetically where order has no effect.
+# Write prerequisite lists with one prerequisite per line.
 
 .DEFAULT_GOAL := check
 
 .PHONY: \
 	check \
-	install
+	check-local-links \
+	check-shell \
+	install \
+	test
 
-check:
-	./tests/commit-messages.sh
-	./tests/initialize.sh
-	./tests/install-interruption.sh
+check: \
+	check-local-links \
+	check-shell \
+	test
+
+check-local-links:
+	lychee --include-fragments=anchor-only --no-progress --offline \
+		'*.md' \
+		'share/init-repo/**/*.md'
+
+check-shell:
+	shellcheck \
+		bin/init-repo \
+		install.sh \
+		share/init-repo/.githooks/* \
+		tests/*.sh
 
 install:
 	./install.sh
+
+test:
+	./tests/commit-messages.sh
+	./tests/initialize.sh
+	./tests/install-interruption.sh

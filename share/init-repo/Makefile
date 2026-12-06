@@ -3,7 +3,8 @@
 # Rule syntax: https://www.gnu.org/software/make/manual/html_node/Rule-Syntax.html
 # Standard targets: https://www.gnu.org/software/make/manual/html_node/Standard-Targets.html
 
-# Alphabetize independent entries. List multiple prerequisites one per line.
+# Sort target rules and variable definitions alphabetically where order has no effect.
+# Write prerequisite lists with one prerequisite per line.
 
 .DEFAULT_GOAL := check
 

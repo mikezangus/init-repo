@@ -1,13 +1,11 @@
 #!/bin/sh
 set -eu
 
-source_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
-scratch=$(mktemp -d)
-trap 'rm -rf -- "$scratch"' EXIT
-trap 'exit 1' HUP INT TERM
+if [ "${1-}" != --in-test-directory ]; then
+    exec "$(dirname -- "$0")/run-in-test-directory.sh" "$0"
+fi
+source_dir=$2
 
-env -i PATH="$PATH" HOME="$scratch" GIT_CONFIG_NOSYSTEM=1 LC_ALL=C \
-    sh -eu -s -- "$source_dir" <<'TEST'
 fail() {
     printf 'FAIL: %s\n' "$*" >&2
     exit 1
@@ -17,7 +15,7 @@ git -c init.defaultBranch=main init -q "$HOME/project"
 cd "$HOME/project"
 git config user.name Tester
 git config user.email test@example.invalid
-git config core.hooksPath "$1/share/init-repo/.githooks"
+git config core.hooksPath "$source_dir/share/init-repo/.githooks"
 
 accept() {
     git commit --allow-empty -qm "$1" || fail "rejected valid message [$1]"
@@ -96,4 +94,3 @@ fi
 if git rev-parse --verify --quiet MERGE_HEAD >/dev/null; then git merge --abort; fi
 git merge -q --no-ff -m 'merge: incorporate topic' topic || fail 'rejected a conventional merge subject'
 [ "$(git rev-parse HEAD^2)" = "$topic" ] || fail 'conventional merge did not incorporate the topic'
-TEST

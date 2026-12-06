@@ -1,18 +1,12 @@
 #!/bin/sh
 set -eu
 
-source_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
-scratch=$(mktemp -d)
-trap 'rm -rf -- "$scratch"' EXIT
-trap 'exit 1' HUP INT TERM
+if [ "${1-}" != --in-test-directory ]; then
+    exec "$(dirname -- "$0")/run-in-test-directory.sh" "$0"
+fi
 
-env -i PATH="$PATH" HOME="$scratch/home" TMPDIR="$scratch/tmp" PREFIX="$scratch/installed tools" \
-    GIT_CONFIG_NOSYSTEM=1 GIT_CEILING_DIRECTORIES="$scratch" LC_ALL=C \
-    sh -eu -s -- "$source_dir" "$scratch" <<'TEST'
-source_dir=$1
-cd "$2"
+source_dir=$2
 scratch=$(pwd -P)
-mkdir -p "$HOME" "$TMPDIR"
 git config --global user.name Tester
 git config --global user.email test@example.invalid
 git config --global init.defaultBranch main
@@ -80,7 +74,8 @@ cd "$scratch"
 git init -q --bare bare.git
 cd bare.git
 if "$init"; then fail 'initialization accepted a bare repository'; fi
-[ ! -e .git ] && [ ! -e AGENTS.md ] || fail 'bare repository gained project files'
+[ ! -e .git ] || fail 'bare repository gained a nested Git repository'
+[ ! -e AGENTS.md ] || fail 'bare repository gained project files'
 
 for makefile in Makefile GNUmakefile makefile BSDmakefile; do
     cd "$scratch"
@@ -122,7 +117,7 @@ git init -q linked
 cd linked
 ln -s ../outside specifications
 "$init"
-[ -L specifications ] && [ "$(readlink specifications)" = ../outside ] || fail 'specifications symlink changed'
+[ "$(readlink specifications)" = ../outside ] || fail 'specifications symlink changed'
 [ -z "$(ls -A ../outside)" ] || fail 'initializer wrote through specifications symlink'
 
 cd "$scratch"
@@ -137,7 +132,8 @@ rm .gitignore
 git worktree add -q --detach "$scratch/other-tree"
 "$init"
 [ ! -e README.md ] || fail 'a second README obscures the existing document'
-[ ! -e AGENTS.md ] && [ ! -e .gitignore ] || fail 'initializer recreated a tracked deletion'
+[ ! -e AGENTS.md ] || fail 'initializer recreated a staged deletion'
+[ ! -e .gitignore ] || fail 'initializer recreated an unstaged deletion'
 if git config --local --get core.hooksPath; then fail 'changed configuration shared with a linked worktree'; fi
 cd "$scratch/other-tree"
 "$init"
@@ -211,4 +207,3 @@ for state in edited disabled removed staged-removal; do
     [ "$(git status --porcelain -- .githooks)" = "$before" ] || fail "changed $state commit-msg"
     if git config --get core.hooksPath; then fail "activated hooks with $state commit-msg"; fi
 done
-TEST
