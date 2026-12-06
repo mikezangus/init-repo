@@ -79,9 +79,51 @@ docs: this is the second paragraph'; then
     fail 'accepted a literal comment as the committed subject'
 fi
 
-GIT_EDITOR='printf "%s\n" "docs: describe editor setup" >>' \
-    git commit -q --allow-empty || fail 'rejected a message entered after Git editor comments'
+cat > .git/insert-subject <<'EDITOR'
+#!/bin/sh
+set -eu
+cp "$1" "$TMPDIR/editor-template"
+{
+    printf '%s\n' 'docs: describe editor setup'
+    cat "$TMPDIR/editor-template"
+} > "$1"
+EDITOR
+chmod +x .git/insert-subject
+GIT_EDITOR=.git/insert-subject git commit -q --allow-empty || fail 'rejected a subject above Git editor comments'
 [ "$(git log -1 --format=%B)" = 'docs: describe editor setup' ] || fail 'unexpected edited message'
+
+printf '%s\n' '# Draft note' '' 'docs: describe editor setup' > .git/draft-message
+editor='cp .git/draft-message'
+before=$(git rev-parse HEAD)
+if GIT_EDITOR="$editor" git commit --allow-empty --cleanup=verbatim -q; then
+    fail 'accepted a comment as the verbatim subject'
+fi
+[ "$(git rev-parse HEAD)" = "$before" ] || fail 'rejected draft advanced HEAD'
+cmp .git/draft-message .git/COMMIT_EDITMSG || fail 'rewrote the rejected draft'
+
+printf '%s\n' 'docs: quote a review' '' '# keep this verbatim' > .git/draft-message
+GIT_EDITOR="$editor" git commit --allow-empty --cleanup=verbatim -q || fail 'rejected a quoted body'
+git cat-file commit HEAD | sed '1,/^$/d' > "$TMPDIR/saved-message"
+cmp .git/draft-message "$TMPDIR/saved-message" || fail 'changed a verbatim message'
+
+printf '%s\n' 'docs: describe editor setup' '' 'Body text' > .git/draft-message
+before=$(git rev-parse HEAD)
+if GIT_EDITOR="$editor" git -c core.commentChar=d commit --allow-empty -q; then
+    fail "accepted a subject beginning with Git's comment marker"
+fi
+[ "$(git rev-parse HEAD)" = "$before" ] || fail 'rejected comment subject advanced HEAD'
+
+printf '%s\n' ';docs: describe editor setup' '' 'Body text' > .git/draft-message
+if GIT_EDITOR="$editor" git -c core.commentChar=Auto commit --allow-empty -q --edit -m '# editor draft'; then
+    fail "accepted a subject beginning with Git's automatically chosen comment marker"
+fi
+[ "$(git rev-parse HEAD)" = "$before" ] || fail 'rejected ambiguous subject advanced HEAD'
+
+git config core.commentChar AUTO
+accept '_docs: use a type with an underscore'
+git -c core.commentChar=';' commit --allow-empty -qm '@docs: use a fixed comment marker' ||
+    fail 'applied a superseded automatic comment marker setting'
+git config --unset core.commentChar
 
 git checkout -qb topic
 accept 'docs: describe the topic'
