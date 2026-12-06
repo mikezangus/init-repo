@@ -4,7 +4,7 @@
 
 ## Project requirements
 
-Use the [specification-writing guide](share/init-repo/specifications/README.md) when establishing or reviewing a requirement.
+Use the [initialization requirements](specifications/repository-initialization.md) when changing the command. Follow the [specification-writing guide](share/init-repo/specifications/README.md) when establishing or reviewing a requirement.
 
 ## Starter templates
 

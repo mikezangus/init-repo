@@ -10,7 +10,7 @@
 curl -fsSL https://raw.githubusercontent.com/mikezangus/init-repo/refs/heads/master/install.sh | sh
 ```
 
-The command installs to `$HOME/.local/bin`. Add that directory to `PATH` if needed. To use another prefix, set `PREFIX` in the environment before installing. Run the same command to update.
+The command installs to `$HOME/.local/bin`. Add that directory to `PATH` if needed. To use another prefix, set `PREFIX` in the environment before installing. Run the same command to update. If the package download fails or the archive is truncated, the previous installation stays usable.
 
 ## Initialize a project
 
