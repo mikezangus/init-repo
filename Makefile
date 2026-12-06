@@ -17,7 +17,7 @@ check:
 
 .SUFFIXES:
 
-TEST_SUITES := $(wildcard tests/*.sh)
+SHELLCHECK ?= shellcheck
 
 check: \
 	check-local-links \
@@ -25,7 +25,8 @@ check: \
 	test
 
 .PHONY: check-document-references
-check-document-references: tests/check-document-references.sh
+check-document-references:
+	./tests/check-document-references.sh
 
 .PHONY: check-local-links
 check-local-links:
@@ -33,16 +34,8 @@ check-local-links:
 
 .PHONY: check-shell
 check-shell:
-	shellcheck \
-		.githooks/* \
-		bin/init-repo \
-		install.sh \
-		tests/*.sh \
-		tests/support/*.sh
+	./tests/support/check-shell-files.sh $(SHELLCHECK)
 
 .PHONY: test
-test: $(TEST_SUITES)
-
-.PHONY: $(TEST_SUITES)
-$(TEST_SUITES):
-	./$@
+test:
+	@./tests/support/check-shell-files.sh --tests sh -ec 'for suite do "$$suite"; done' sh
