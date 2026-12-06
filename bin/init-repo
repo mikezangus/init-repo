@@ -6,28 +6,12 @@ fail() {
     exit 1
 }
 
-[ "$#" -eq 0 ] || fail 'run init-repo without arguments from the repository root'
-command -v git >/dev/null || fail 'Git is required'
-bin_dir=$(CDPATH= cd -P -- "$(dirname -- "$0")" && pwd)
-template_root=$(CDPATH= cd -P -- "${REPO_TEMPLATE_ROOT:-$bin_dir/../share/init-repo}" && pwd)
-for hook in pre-commit commit-msg; do
-    [ -f "$template_root/.githooks/$hook" ] && [ -x "$template_root/.githooks/$hook" ] ||
-        fail "the $hook template is missing or not executable"
-done
-
-if git rev-parse --git-dir >/dev/null 2>&1; then
-    root=$(git rev-parse --show-toplevel 2>/dev/null) || fail 'a working tree is required'
-    [ "$(pwd -P)" = "$root" ] || fail "run init-repo at the root of the working tree: $root"
-else
-    git init
-fi
-
 tracked() {
     git ls-files --error-unmatch -- "$1" >/dev/null 2>&1 ||
         git cat-file -e "HEAD:$1" 2>/dev/null
 }
 
-occupied() {
+path_exists_or_is_tracked() {
     [ -e "$1" ] || [ -L "$1" ] || tracked "$1"
 }
 
@@ -42,7 +26,7 @@ can_activate_hooks() {
             case "$hook" in *.sample) continue ;; esac
             if [ -f "$hook" ] && [ -x "$hook" ]; then return 1; fi
         done
-        if ! occupied .githooks; then return 0; fi
+        if ! path_exists_or_is_tracked .githooks; then return 0; fi
     fi
 
     [ -d .githooks ] && [ ! -L .githooks ] || return 1
@@ -56,7 +40,7 @@ can_activate_hooks() {
     done
 }
 
-copy_tree() (
+copy_missing_templates() (
     for src in "$1"/* "$1"/.[!.]* "$1"/..?*; do
         [ -e "$src" ] || continue
         dest=${src#"$template_root"/}
@@ -70,19 +54,19 @@ copy_tree() (
                     fi
                 done ;;
             Makefile)
-                if occupied GNUmakefile || occupied makefile || occupied BSDmakefile; then
+                if path_exists_or_is_tracked GNUmakefile || path_exists_or_is_tracked makefile || path_exists_or_is_tracked BSDmakefile; then
                     printf 'kept existing make entry point\n'
                     continue
                 fi ;;
         esac
 
         if [ -d "$src" ] && [ -d "$dest" ] && [ ! -L "$dest" ]; then
-            copy_tree "$src"
-        elif occupied "$dest"; then
+            copy_missing_templates "$src"
+        elif path_exists_or_is_tracked "$dest"; then
             printf 'kept %s\n' "$dest"
         elif [ -d "$src" ]; then
             mkdir -p -- "$dest"
-            copy_tree "$src"
+            copy_missing_templates "$src"
         else
             cp -i -- "$src" "$dest" < /dev/null
             printf 'added %s\n' "$dest"
@@ -90,14 +74,35 @@ copy_tree() (
     done
 )
 
-activate_hooks=no
-if can_activate_hooks; then activate_hooks=yes; fi
-copy_tree "$template_root"
-if [ "$activate_hooks" = yes ]; then
-    if ! git config --get core.hooksPath >/dev/null; then
-        git config --local core.hooksPath .githooks
+main() {
+    [ "$#" -eq 0 ] || fail 'run init-repo without arguments from the repository root'
+    command -v git >/dev/null || fail 'Git is required'
+    bin_dir=$(CDPATH='' cd -P -- "$(dirname -- "$0")" && pwd)
+    template_root=$(CDPATH='' cd -P -- "${REPO_TEMPLATE_ROOT:-$bin_dir/../share/init-repo}" && pwd)
+    for hook in commit-msg pre-commit; do
+        if [ ! -f "$template_root/.githooks/$hook" ] || [ ! -x "$template_root/.githooks/$hook" ]; then
+            fail "the $hook template is missing or not executable"
+        fi
+    done
+
+    if git rev-parse --git-dir >/dev/null 2>&1; then
+        root=$(git rev-parse --show-toplevel 2>/dev/null) || fail 'a working tree is required'
+        [ "$(pwd -P)" = "$root" ] || fail "run init-repo at the root of the working tree: $root"
+    else
+        git init
     fi
-    printf 'using .githooks in this clone\n'
-else
-    printf 'kept existing Git hook setup\n'
-fi
+
+    activate_hooks=no
+    if can_activate_hooks; then activate_hooks=yes; fi
+    copy_missing_templates "$template_root"
+    if [ "$activate_hooks" = yes ]; then
+        if ! git config --get core.hooksPath >/dev/null; then
+            git config --local core.hooksPath .githooks
+        fi
+        printf 'using .githooks in this clone\n'
+    else
+        printf 'kept existing Git hook setup\n'
+    fi
+}
+
+main "$@"
