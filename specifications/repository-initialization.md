@@ -1,10 +1,12 @@
 # Repository initialization
 
-The same install command, initializer, and Git hooks must work on macOS and Linux on x86-64 and ARM64, and inside Ubuntu on WSL 2 using its Linux filesystem. The acceptance suites exercise the same public commands in each environment. [Supported environments](../README.md#install) · [Platform tests](../.github/workflows/platforms.yml) · [Microsoft on WSL filesystems](https://learn.microsoft.com/en-us/windows/wsl/filesystems)
+The same install command, initializer, and Git hooks must work on macOS and Linux on x86-64 and ARM64, and inside Ubuntu on WSL 2 using its Linux filesystem. The project filesystem must support hard links. [Supported environments](../README.md#install) · [Project filesystem requirement](../README.md#initialize-a-project) · [Platform tests](../.github/workflows/platforms.yml) · [Microsoft on WSL filesystems](https://learn.microsoft.com/en-us/windows/wsl/filesystems)
 
 ## Adding starter files
 
-At the root of an existing working tree, `init-repo` adds missing starter files. It preserves existing files and symlinks, including dangling links, and leaves staged and unstaged deletions intact. [Project preservation promise](https://github.com/mikezangus/init-repo/blob/f298aad5e8be4d097f53bf23f796e2db55d2e76e/README.md#initialize-a-project) · [Acceptance cases](../tests/initialize.sh)
+When run in a directory outside a Git repository, `init-repo` initializes a Git working tree rooted at that directory. When run below the root of an existing working tree or inside a bare repository, it exits unsuccessfully without adding project files. [Project usage instructions](https://github.com/mikezangus/init-repo/blob/f298aad5e8be4d097f53bf23f796e2db55d2e76e/README.md#initialize-a-project) · [Fresh directory, nested directory, and bare repository cases](../tests/initialize.sh)
+
+At the root of the new or existing working tree, `init-repo` adds missing starter files. It preserves existing files and symlinks, including dangling links, and leaves staged and unstaged deletions intact. [Project preservation promise](https://github.com/mikezangus/init-repo/blob/f298aad5e8be4d097f53bf23f796e2db55d2e76e/README.md#initialize-a-project) · [Acceptance cases](../tests/initialize.sh)
 
 When adding files inside an existing directory, stay within the selected working tree. Leave nested Git repositories and submodule paths untouched, including an empty directory left by deinitializing a submodule. [Git on nested repositories and deinitialized submodules](https://git-scm.com/docs/gitsubmodules#_forms) · [Initialization cases](../tests/initialize.sh)
 
