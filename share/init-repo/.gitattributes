@@ -1,2 +1,4 @@
+# https://git-scm.com/docs/gitattributes#_description
+
 .githooks/* text eol=lf
 Makefile text eol=lf

@@ -1,4 +1,4 @@
-<!-- This README explains how to establish, write, and review requirements in this directory. Use it when a decision changes what someone can rely on. -->
+<!-- https://google.github.io/styleguide/docguide/READMEs.html#what-to-put-in-your-readme -->
 
 # Specifications
 

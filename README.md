@@ -1,4 +1,4 @@
-<!-- This README explains how to install init-repo and what happens when it runs in a working tree. -->
+<!-- https://google.github.io/styleguide/docguide/READMEs.html#what-to-put-in-your-readme -->
 
 # init-repo
 
@@ -14,7 +14,7 @@ cd my-project
 init-repo
 ```
 
-Run the same command from the root of an existing project or a fresh clone. Git uses its configured initial branch. Existing files, symlinks, and tracked deletions are preserved. Existing README formats and makefiles keep their place. The starter README begins with an HTML comment for its future author. The agent instructions point to the method for deriving requirements from the work.
+Run the same command from the root of an existing project or a fresh clone. Git uses its configured initial branch. Existing files, symlinks, and tracked deletions are preserved. Existing README formats and makefiles keep their place.
 
 ## Git checks
 
