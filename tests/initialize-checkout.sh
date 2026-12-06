@@ -10,6 +10,16 @@ cd checkout
 git config user.name Tester
 git config user.email test@example.invalid
 ./install.sh
+(
+    cd "$PREFIX/share/init-repo"
+    find . -type f -exec sh -ec '
+        checkout=$1
+        shift
+        for path do
+            cmp -n "$(wc -c < "$path")" "$path" "$checkout/$path"
+        done
+    ' sh "$2" {} +
+)
 
 for run in first second; do
     before=$(git rev-parse HEAD)
@@ -22,13 +32,9 @@ for run in first second; do
     fi
     git ls-files --others -z > "$TMPDIR/additions"
     if [ -s "$TMPDIR/additions" ]; then
-        if [ "$run" = second ]; then
-            printf 'FAIL: second initialization added files\n' >&2
-            exit 1
-        fi
-        xargs -0 -I '{}' git diff --no-index --exit-code -- \
-            "$PREFIX/share/init-repo/{}" '{}' < "$TMPDIR/additions"
-        git add --force --all
+        git ls-files --others >&2
+        printf 'FAIL: %s initialization added files to the checkout\n' "$run" >&2
+        exit 1
     fi
 
     if git commit --allow-empty -qm 'Check initialization'; then

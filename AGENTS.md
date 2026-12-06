@@ -4,11 +4,11 @@
 
 ## Project requirements
 
-Use the [initialization requirements](specifications/repository-initialization.md) when changing the command. Follow the [specification-writing guide](share/init-repo/specifications/README.md) when establishing or reviewing a requirement.
+Use the [project specifications](specifications/) when implementing or reviewing project requirements.
 
 ## Starter templates
 
-Files in `share/init-repo/` are copied into other projects. Keep instructions for maintaining the initializer in this checkout. Change a template when the instruction should also apply in a generated project.
+Edit starter files in `share/init-repo/`, then run `./bin/init-repo` at the root of this checkout. Keep instructions specific to maintaining the initializer here.
 
 ## Shell scripts
 
