@@ -1,6 +1,8 @@
 # Repository initialization
 
-The same install command, initializer, and Git hooks must work on macOS and Linux on x86-64 and ARM64, and inside Ubuntu on WSL 2 using its Linux filesystem. The project filesystem must support hard links. [Supported environments](../README.md#install) · [Project filesystem requirement](../README.md#initialize-a-project) · [Platform tests](../.github/workflows/platforms.yml) · [Microsoft on WSL filesystems](https://learn.microsoft.com/en-us/windows/wsl/filesystems)
+The same install command, initializer, and Git hooks must work on macOS and Linux on x86-64 and ARM64, and inside Ubuntu on WSL 2 using its Linux filesystem. The project filesystem must support hard links. [Supported environments](../README.md#install) · [Project filesystem requirement](../README.md#initialize-a-project) · [Microsoft on WSL filesystems](https://learn.microsoft.com/en-us/windows/wsl/filesystems)
+
+For a given release, the [platform test workflow](../.github/workflows/platforms.yml) identifies the operating system releases and architectures exercised. Its results establish which checks passed on those configurations.
 
 ## Adding starter files
 
