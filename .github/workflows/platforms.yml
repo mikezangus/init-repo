@@ -22,3 +22,22 @@ jobs:
           persist-credentials: false
       - name: Test with the operating system's tools
         run: PATH=/usr/bin:/bin:/usr/sbin:/sbin /usr/bin/make -j4 test
+
+  wsl:
+    name: Windows with Ubuntu on WSL 2
+    runs-on: windows-2025
+    steps:
+      - uses: Vampire/setup-wsl@4c48163d9f981914dd8caa0fc335fe19cca5bff4 # v7.2.0
+        with:
+          distribution: Ubuntu-24.04
+          additional-packages: curl git make
+          use-cache: 'false'
+      - name: Test on the WSL filesystem
+        shell: wsl-bash {0}
+        run: |
+          set -eu
+          git init -q "$HOME/init-repo"
+          cd "$HOME/init-repo"
+          git fetch -q --depth=1 'https://github.com/${{ github.repository }}.git' '${{ github.sha }}'
+          git checkout -q --detach FETCH_HEAD
+          make -j4 test
