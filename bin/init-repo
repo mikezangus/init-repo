@@ -47,6 +47,7 @@ can_activate_hooks() {
     fi
 
     [ -d .githooks ] && [ ! -L .githooks ] || return 1
+    if git ls-files -t -- .githooks | grep -q '^S '; then return 1; fi
     git diff --quiet -- .githooks &&
         git diff --cached --no-renames --quiet --diff-filter=D -- .githooks || return 1
     for hook in .githooks/* .githooks/.[!.]* .githooks/..?*; do

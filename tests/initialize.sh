@@ -260,6 +260,19 @@ for setup in empty partial; do
 done
 
 cd "$scratch"
+git clone -q 'new project' sparse-hooks
+cd sparse-hooks
+git sparse-checkout set --no-cone '/.githooks/pre-commit' '/README.md'
+"$init"
+[ ! -e .githooks/commit-msg ] || fail 'initializer restored a sparse-excluded hook'
+if git config --get core.hooksPath; then fail 'activated a sparse subset of the starter hooks'; fi
+git commit --allow-empty -qm 'Plain subject'
+git sparse-checkout set --no-cone '/.githooks/' '/README.md'
+"$init"
+if git commit --allow-empty -qm 'Plain subject'; then fail 'complete hooks in a sparse checkout stayed inactive'; fi
+git commit --allow-empty -qm 'test: activate the complete starter hooks'
+
+cd "$scratch"
 git init -q previous
 cd previous
 mkdir .githooks

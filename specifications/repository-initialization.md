@@ -16,6 +16,8 @@ A default hooks directory containing only Git's `.sample` files qualifies for st
 
 If setup stops after creating `.githooks/` or copying some of the starter hooks, rerunning `init-repo` must complete installation and activate them when the hook setup still qualifies for activation. [Interrupted hook setup cases](../tests/initialize.sh)
 
+When a sparse checkout excludes a tracked hook, preserve the existing hook lookup and leave the excluded file absent. The normal activation rules apply when the checkout includes every tracked hook. [Git sparse checkout](https://git-scm.com/docs/git-sparse-checkout) · [Sparse hook activation cases](../tests/initialize.sh)
+
 ## Commit messages
 
 The starter hook requires a Conventional Commit subject on the first line of Git's proposed message and a blank line before any body, footers, or editor comments. The subject must survive Git's comment stripping. When Git chooses its comment marker automatically, the hook rejects a subject beginning with one of the candidate markers. It leaves the message file untouched. Git applies the requested cleanup after the hook returns. [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/#specification) · [Git hook input](https://git-scm.com/docs/githooks#_commit_msg) · [Git cleanup modes](https://git-scm.com/docs/git-commit#Documentation/git-commit.txt---cleanupmode) · [Git comment markers](https://git-scm.com/docs/git-config#Documentation/git-config.txt-corecommentChar) · [Git's candidate markers](https://github.com/git/git/blob/v2.43.0/builtin/commit.c#L643-L670) · [Commit cases](../tests/commit-messages.sh)
