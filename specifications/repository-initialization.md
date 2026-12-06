@@ -20,6 +20,8 @@ If setup stops after creating `.githooks/` or copying some of the starter hooks,
 
 Once initialization succeeds, running the same version again with unchanged inputs must leave the working tree, Git index, and branch tip unchanged. [Checkout acceptance test](../tests/initialize-checkout.sh)
 
+If copying a starter file fails, leave its destination available for a complete copy on retry. An incomplete file at that path would be preserved as existing project content. [File size limit and retry case](../tests/initialize.sh)
+
 ## Installing the command
 
 The documented install command must report a failed download of either the installer or its package. An incomplete transfer or a package with a missing, empty, or non-executable starter hook must leave an existing installation usable. [Install command](../README.md#install) · [Archive and download checks](../tests/install-archive.sh)

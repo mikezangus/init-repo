@@ -36,6 +36,16 @@ if "$init"; then fail 'initializer accepted a disabled merge hook template'; fi
 chmod +x "$PREFIX/share/init-repo/.githooks/pre-merge-commit"
 cd "$scratch"
 
+mkdir quota
+cd quota
+"$init"
+rm specifications/README.md
+if (ulimit -f 1 && "$init" >/dev/null 2>&1); then fail 'file size limit did not interrupt the copy'; fi
+[ ! -e specifications/README.md ] || fail 'failed copy left a partial specifications guide'
+"$init"
+cmp "$PREFIX/share/init-repo/specifications/README.md" specifications/README.md
+cd "$scratch"
+
 mkdir 'new project'
 cd 'new project'
 "$init"

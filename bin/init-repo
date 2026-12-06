@@ -56,6 +56,22 @@ can_activate_hooks() {
     done
 }
 
+copy_missing_file() (
+    parent=$(dirname -- "$2")
+    stage=$(mktemp -d "$parent/.init-repo.XXXXXXXX")
+    trap 'rm -rf -- "$stage"' EXIT
+    trap 'exit 1' HUP INT TERM
+    staged=$stage/${2##*/}
+    cp -- "$1" "$staged"
+    if mv -n -- "$staged" "$parent/" && [ ! -e "$staged" ]; then
+        printf 'added %s\n' "$2"
+    elif path_exists_or_is_tracked "$2"; then
+        printf 'kept %s\n' "$2"
+    else
+        return 1
+    fi
+)
+
 copy_missing_templates() (
     for src in "$1"/* "$1"/.[!.]* "$1"/..?*; do
         [ -e "$src" ] || continue
@@ -88,8 +104,7 @@ copy_missing_templates() (
             mkdir -p -- "$dest"
             copy_missing_templates "$src"
         else
-            cp -i -- "$src" "$dest" < /dev/null
-            printf 'added %s\n' "$dest"
+            copy_missing_file "$src" "$dest"
         fi
     done
 )
