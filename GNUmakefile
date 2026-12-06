@@ -22,8 +22,9 @@ check-local-links:
 check-shell:
 	shellcheck \
 		.githooks/* \
-		bin/init-repo \
+		checkout/refresh-starter-prefixes \
 		install.sh \
+		libexec/init-repo \
 		tests/*.sh \
 		tests/support/*.sh
 

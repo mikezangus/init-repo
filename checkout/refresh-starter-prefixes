@@ -1,0 +1,95 @@
+#!/bin/sh
+set -eu
+
+fail() {
+    printf 'init-repo: %s\n' "$1" >&2
+    exit 1
+}
+
+regular_file() {
+    [ -f "$1" ] && [ ! -L "$1" ]
+}
+
+prepare_refresh() {
+    if ! regular_file "$prefixes" || [ ! -s "$prefixes" ] ||
+        [ -n "$(git ls-files --unmerged -- "$prefixes")" ] ||
+        ! git ls-files --error-unmatch -- "$prefixes" >/dev/null 2>&1; then
+        fail "$prefixes: restore the checkout's starter prefix record before refreshing"
+    fi
+    mkdir -p "$scratch/before/checkout" "$scratch/after/checkout"
+    cp -- "$prefixes" "$scratch/before/$prefixes"
+    : > "$scratch/paths"
+    while read -r previous_digest previous_size dest; do
+        case "$dest" in ''|*/*|.|..) fail "$prefixes: invalid root file name" ;; esac
+        src=share/init-repo/$dest
+        if ! regular_file "$src" || ! regular_file "$dest"; then
+            fail "$dest: expected regular files in both the starter and the checkout"
+        fi
+        if [ -n "$(git ls-files --unmerged -- "$dest" "$src")" ] ||
+            ! git ls-files --error-unmatch -- "$dest" "$src" >/dev/null 2>&1; then
+            fail "$dest: resolve the deletion or Git conflict before refreshing the starter"
+        fi
+        cp -- "$dest" "$scratch/before/$dest"
+        actual=$(head -c "$previous_size" -- "$scratch/before/$dest" | sha256sum)
+        [ "${actual%% *}" = "$previous_digest" ] ||
+            fail "$dest: the shared prefix has local edits; reconcile it with the starter before retrying"
+
+        cp -- "$src" "$scratch/after/$dest"
+        digest=$(sha256sum < "$scratch/after/$dest")
+        size=$(wc -c < "$scratch/after/$dest")
+        printf '%s %d %s\n' "${digest%% *}" "$size" "$dest" >> "$scratch/prefixes"
+        [ "${digest%% *}" != "$previous_digest" ] || continue
+
+        tail -c "+$((previous_size + 1))" -- "$scratch/before/$dest" >> "$scratch/after/$dest"
+        printf '%s\n' "$dest" >> "$scratch/paths"
+    done < "$scratch/before/$prefixes"
+    [ -s "$scratch/paths" ] || return 0
+
+    mv -- "$scratch/prefixes" "$scratch/after/$prefixes"
+    printf '%s\n' "$prefixes" >> "$scratch/paths"
+    mv -- "$scratch" "$pending"
+}
+
+apply_refresh() {
+    while IFS= read -r dest; do
+        if ! regular_file "$dest" ||
+            { ! cmp -s "$dest" "$pending/before/$dest" && ! cmp -s "$dest" "$pending/after/$dest"; }; then
+            fail "$dest changed during a starter refresh; reconcile the copies in $pending before retrying"
+        fi
+    done < "$pending/paths"
+    while IFS= read -r dest; do
+        cmp -s "$dest" "$pending/after/$dest" && continue
+        replacement=$(mktemp "$dest.init-repo.XXXXXXXX")
+        cp -p -- "$dest" "$replacement"
+        cat -- "$pending/after/$dest" > "$replacement"
+        if ! regular_file "$dest" || ! cmp -s "$dest" "$pending/before/$dest"; then
+            fail "$dest changed during a starter refresh; reconcile the copies in $pending before retrying"
+        fi
+        mv -f -- "$replacement" "$dest"
+        replacement=
+        printf 'refreshed %s\n' "$dest"
+    done < "$pending/paths"
+    mv -- "$pending" "$scratch"
+    rm -rf -- "$scratch"
+}
+
+main() {
+    prefixes=checkout/starter-prefixes
+    git_dir=$(git rev-parse --absolute-git-dir)
+    pending=$git_dir/init-repo-prefix-refresh
+    flock -x 9
+    umask 077
+    scratch=$(mktemp -d "$git_dir/init-repo-prefixes.XXXXXXXX")
+    replacement=
+    trap 'rm -rf -- "$scratch"; if [ -n "$replacement" ]; then rm -f -- "$replacement"; fi' EXIT
+    trap 'exit 1' HUP INT TERM
+    if [ -d "$pending" ]; then
+        rmdir "$scratch"
+        apply_refresh
+        mkdir "$scratch"
+    fi
+    prepare_refresh
+    if [ -d "$pending" ]; then apply_refresh; fi
+}
+
+main 9<checkout

@@ -20,7 +20,7 @@ fail() {
 mkdir -p "$PREFIX/share/init-repo/tests"
 touch "$PREFIX/share/init-repo/tests/check-document-references.sh"
 mkdir checkout
-cp -R -- "$source_dir/.githooks" "$source_dir/bin" "$source_dir/install.sh" "$source_dir/share" checkout/
+cp -R -- "$source_dir/.githooks" "$source_dir/bin" "$source_dir/install.sh" "$source_dir/libexec" "$source_dir/share" checkout/
 ./checkout/install.sh
 mv checkout moved-checkout
 [ ! -e "$PREFIX/share/init-repo/tests" ] || fail 'reinstall shipped tests with the templates'
