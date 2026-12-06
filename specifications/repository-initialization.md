@@ -28,6 +28,8 @@ Once initialization succeeds, running the same version again with unchanged inpu
 
 If copying a starter file fails, leave its destination available for a complete copy on retry. An incomplete file at that path would be preserved as existing project content. [File size limit and retry case](../tests/initialize.sh)
 
+If another process creates the destination while the initializer is copying a starter file, preserve that directory entry, including a dangling symlink. [POSIX link creation and existing entries](https://pubs.opengroup.org/onlinepubs/9799919799/functions/link.html) · [Concurrent file creation case](../tests/concurrent-file-creation.sh)
+
 ## Installing the command
 
 The documented install command must report a failed download of either the installer or its package. An incomplete transfer, an empty command, or a package with a missing, empty, or non-executable starter hook must leave an existing installation usable. The initializer checks the installed hooks before creating any project files. [Install command](../README.md#install) · [Archive and download checks](../tests/install-archive.sh) · [Damaged hook cases](../tests/initialize.sh)

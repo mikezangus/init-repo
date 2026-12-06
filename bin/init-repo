@@ -64,11 +64,12 @@ copy_missing_file() (
     trap 'exit 1' HUP INT TERM
     staged=$stage/${2##*/}
     cp -- "$1" "$staged"
-    if mv -n -- "$staged" "$parent/" && [ ! -e "$staged" ]; then
+    if error=$(ln -- "$staged" "$parent/" 2>&1); then
         printf 'added %s\n' "$2"
     elif path_exists_or_is_tracked "$2"; then
         printf 'kept %s\n' "$2"
     else
+        printf '%s\n' "$error" >&2
         return 1
     fi
 )
