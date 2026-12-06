@@ -9,29 +9,26 @@
 
 .DEFAULT_GOAL := check
 
-.PHONY: \
-	check \
-	check-document-references \
-	check-local-links \
-	check-shell \
-	test
-
 .SUFFIXES:
 
+.PHONY: check
 check: \
 	check-document-references \
 	check-local-links \
 	check-shell \
 	test
 
+.PHONY: check-document-references
 check-document-references:
 	./tests/check-document-references.sh
 
+.PHONY: check-local-links
 check-local-links:
 	lychee --include-fragments=anchor-only --no-progress --offline \
 		'*.md' \
 		'share/init-repo/**/*.md'
 
+.PHONY: check-shell
 check-shell:
 	shellcheck \
 		bin/init-repo \
@@ -39,6 +36,7 @@ check-shell:
 		share/init-repo/.githooks/* \
 		tests/*.sh
 
+.PHONY: test
 test:
 	./tests/commit-messages.sh
 	./tests/document-references.sh
