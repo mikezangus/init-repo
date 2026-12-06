@@ -15,5 +15,3 @@ A default hooks directory containing only Git's `.sample` files qualifies for st
 ## Rerunning initialization
 
 Once initialization succeeds, running the same version again with unchanged inputs must leave the working tree, Git index, and branch tip unchanged. [Checkout acceptance test](../tests/initialize-checkout.sh)
-
-When a maintainer runs `./bin/init-repo` in the initializer's own checkout, replace the previously applied starter text at the beginning of each file that also holds checkout-specific content. Preserve all bytes after that text, including uncommitted additions. If a local edit changes the previous starter text, report the conflicting path and leave the files untouched. An installed command run in a project continues to follow the [file preservation rules](#adding-starter-files). [Maintainer workflow](../AGENTS.md#starter-templates) · [Refresh acceptance cases](../tests/refresh-starter-prefixes.sh)

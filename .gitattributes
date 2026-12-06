@@ -9,5 +9,4 @@ Makefile text eol=lf
 /.githooks -export-ignore
 /bin -export-ignore
 /install.sh -export-ignore
-/libexec -export-ignore
 /share -export-ignore

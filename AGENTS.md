@@ -8,9 +8,7 @@ Use the [project specifications](specifications/) when implementing or reviewing
 
 ## Starter templates
 
-Edit starter files in `share/init-repo/`, then run `./bin/init-repo` at the root of this checkout. Keep instructions specific to maintaining the initializer here.
-
-For root files listed in `checkout/starter-prefixes`, the refresh uses the byte count and SHA-256 digest to identify the previously applied starter text. Edit checkout-specific text after that prefix. If the prefix was edited in the checkout, move the intended shared changes to the starter and restore the previous prefix before retrying. Commit the refreshed files and prefix record with the starter change. Refreshing this checkout uses `flock` and GNU Coreutils.
+Edit the files distributed to new projects in `share/init-repo/`. Keep instructions for maintaining the initializer here.
 
 ## Shell scripts
 

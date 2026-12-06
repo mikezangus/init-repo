@@ -15,35 +15,25 @@ if [ "$(git ls-files -- BSDmakefile GNUmakefile Makefile makefile)" != Makefile 
 fi
 make -f Makefile check-document-references
 ./install.sh
-(
-    cd "$PREFIX/share/init-repo"
-    find . -type f -exec sh -ec '
-        checkout=$1
-        shift
-        for path do
-            cmp -n "$(wc -c < "$path")" "$path" "$checkout/$path"
-        done
-    ' sh "$2" {} +
-)
 
-for run in first second; do
+for command in ./bin/init-repo "$PREFIX/bin/init-repo"; do
     before=$(git rev-parse HEAD)
-    "$PREFIX/bin/init-repo"
+    "$command"
     git diff --exit-code
     git diff --cached --exit-code
     if [ "$(git rev-parse HEAD)" != "$before" ]; then
-        printf 'FAIL: %s initialization changed the branch tip\n' "$run" >&2
+        printf 'FAIL: %s changed the branch tip\n' "$command" >&2
         exit 1
     fi
     git ls-files --others -z > "$TMPDIR/additions"
     if [ -s "$TMPDIR/additions" ]; then
         git ls-files --others >&2
-        printf 'FAIL: %s initialization added files to the checkout\n' "$run" >&2
+        printf 'FAIL: %s added files to the checkout\n' "$command" >&2
         exit 1
     fi
 
     if git commit --allow-empty -qm 'Check initialization'; then
-        printf 'FAIL: %s initialization accepted a malformed commit subject\n' "$run" >&2
+        printf 'FAIL: malformed subject accepted after running %s\n' "$command" >&2
         exit 1
     fi
     if [ "$(git rev-parse HEAD)" != "$before" ]; then
@@ -52,3 +42,11 @@ for run in first second; do
     fi
     git commit --allow-empty -qm 'test: check initialization'
 done
+
+printf '\nLocal instructions\n' >> AGENTS.md
+cp AGENTS.md "$TMPDIR/expected"
+printf '\nNew starter instructions\n' >> share/init-repo/AGENTS.md
+printf 'New starter file\n' > share/init-repo/example.txt
+./bin/init-repo
+cmp "$TMPDIR/expected" AGENTS.md
+cmp share/init-repo/example.txt example.txt
