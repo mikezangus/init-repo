@@ -1,0 +1,5 @@
+#!/bin/sh
+pre_commit=$(git rev-parse --git-path hooks/pre-commit) || exit 1
+if [ -x "$pre_commit" ]; then
+    exec "$pre_commit"
+fi

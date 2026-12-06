@@ -45,8 +45,6 @@ install_from_directory() {
         return 1
     fi
     cp -R -- "$source_dir/share/init-repo" "$stage/templates"
-    rm -- "$stage/templates/.githooks"
-    cp -RH -- "$source_dir/share/init-repo/.githooks" "$stage/templates/.githooks"
     for hook in pre-commit commit-msg pre-merge-commit; do
         if [ ! -f "$stage/templates/.githooks/$hook" ] || [ ! -x "$stage/templates/.githooks/$hook" ] ||
             [ ! -s "$stage/templates/.githooks/$hook" ]; then
