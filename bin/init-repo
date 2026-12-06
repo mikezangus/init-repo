@@ -15,6 +15,29 @@ path_exists_or_is_tracked() {
     [ -e "$1" ] || [ -L "$1" ] || tracked "$1"
 }
 
+file_version() {
+    if [ -x "$1" ]; then mode=100755; else mode=100644; fi
+    hash=$(git hash-object --no-filters -- "$1") || return 1
+    printf '%s %s\n' "$mode" "$hash"
+}
+
+last_starter_version() {
+    entry=$(GIT_INDEX_FILE="$starter_index" git --literal-pathspecs ls-files --stage -- "$1") || return 1
+    [ -n "$entry" ] || return 0
+    mode=${entry%% *}
+    entry=${entry#* }
+    printf '%s %s\n' "$mode" "${entry%% *}"
+}
+
+remember_starter() {
+    GIT_INDEX_FILE="$starter_index" git -c core.hooksPath=/dev/null update-index --add --cacheinfo "${2% *}" "${2#* }" "$1"
+}
+
+report_conflict() {
+    remember_starter "$1" "$2" || return 1
+    printf 'kept %s: both the project and %s changed\n' "$1" "$template_root/$1" >> "$conflicts"
+}
+
 has_tracked_root_readme() {
     set -- ':(top,glob,icase)README' ':(top,glob,icase)README.*' ':(top,glob,exclude)*/**'
     {
@@ -48,33 +71,81 @@ can_activate_hooks() {
 
     [ -d .githooks ] && [ ! -L .githooks ] || return 1
     if git ls-files -t -- .githooks | grep -q '^S '; then return 1; fi
-    git diff --quiet -- .githooks &&
+    git diff --no-renames --quiet --diff-filter=D -- .githooks &&
         git diff --cached --no-renames --quiet --diff-filter=D -- .githooks || return 1
+    eligible=yes
     for hook in .githooks/* .githooks/.[!.]* .githooks/..?*; do
         [ -e "$hook" ] || [ -L "$hook" ] || continue
-        [ -f "$hook" ] && [ ! -L "$hook" ] && [ -x "$hook" ] &&
-            [ -f "$template_root/$hook" ] && cmp -s "$template_root/$hook" "$hook" || return 1
+        if [ ! -f "$hook" ] || [ -L "$hook" ] || [ ! -f "$template_root/$hook" ]; then
+            eligible=no
+            continue
+        fi
+        if [ ! -x "$hook" ]; then eligible=no; fi
+        current=$(file_version "$hook") || return 1
+        incoming=$(file_version "$template_root/$hook") || return 1
+        if [ "$current" != "$incoming" ]; then
+            previous=$(last_starter_version "$hook") || return 1
+            if [ -z "$previous" ]; then
+                eligible=no
+            elif [ "$current" != "$previous" ] || ! git diff --cached --quiet -- "$hook"; then
+                if [ "$incoming" != "$previous" ]; then report_conflict "$hook" "$incoming"; fi
+                eligible=no
+            fi
+        elif ! git diff --cached --quiet -- "$hook" && ! git diff --quiet -- "$hook"; then
+            eligible=no
+        fi
     done
+    [ "$eligible" = yes ]
 }
 
-copy_missing_file() (
+publish_starter() (
     parent=$(dirname -- "$2")
     stage=$(mktemp -d "$parent/.init-repo.XXXXXXXX")
     trap 'rm -rf -- "$stage"' EXIT
     trap 'exit 1' HUP INT TERM
     staged=$stage/${2##*/}
     cp -- "$1" "$staged"
-    if error=$(ln -- "$staged" "$parent/" 2>&1); then
-        printf 'added %s\n' "$2"
-    elif path_exists_or_is_tracked "$2"; then
-        printf 'kept %s\n' "$2"
+    incoming=$(file_version "$staged")
+    if [ -n "${3-}" ]; then
+        if [ -L "$2" ] || [ ! -f "$2" ] || [ "$(file_version "$2")" != "$3" ] ||
+                ! git diff --cached --quiet -- "$2"; then
+            report_conflict "$2" "$incoming"
+            return
+        fi
+        mv -f -- "$staged" "$parent/"
+        printf 'updated %s\n' "$2"
     else
-        printf '%s\n' "$error" >&2
-        return 1
+        if error=$(ln -- "$staged" "$parent/" 2>&1); then
+            printf 'added %s\n' "$2"
+        elif path_exists_or_is_tracked "$2"; then
+            printf 'kept %s\n' "$2"
+            return
+        else
+            printf '%s\n' "$error" >&2
+            return 1
+        fi
     fi
+    remember_starter "$2" "$incoming"
 )
 
-copy_missing_templates() (
+refresh_starter() (
+    current=$(file_version "$2")
+    incoming=$(file_version "$1")
+    previous=$(last_starter_version "$2")
+    if [ "$current" = "$incoming" ]; then
+        if [ "$previous" != "$incoming" ]; then remember_starter "$2" "$incoming"; fi
+    elif [ -n "$previous" ] && [ "$previous" != "$incoming" ]; then
+        if [ "$current" = "$previous" ] && git diff --cached --quiet -- "$2"; then
+            publish_starter "$1" "$2" "$previous"
+        else
+            report_conflict "$2" "$incoming"
+        fi
+        return
+    fi
+    printf 'kept %s\n' "$2"
+)
+
+copy_templates() (
     for src in "$1"/* "$1"/.[!.]* "$1"/..?*; do
         [ -e "$src" ] || continue
         dest=${src#"$template_root"/}
@@ -82,31 +153,39 @@ copy_missing_templates() (
             .githooks) [ "$activate_hooks" = yes ] || continue ;;
             README.md)
                 for existing in [Rr][Ee][Aa][Dd][Mm][Ee] [Rr][Ee][Aa][Dd][Mm][Ee].*; do
+                    [ "$existing" != "$dest" ] || continue
                     if [ -f "$existing" ] || [ -L "$existing" ]; then
                         printf 'kept %s\n' "$existing"
                         continue 2
                     fi
                 done
-                if has_tracked_root_readme; then
+                if [ ! -f "$dest" ] && has_tracked_root_readme; then
                     printf 'skipped %s\n' "$dest"
                     continue
                 fi ;;
             Makefile)
-                if path_exists_or_is_tracked GNUmakefile || path_exists_or_is_tracked makefile || path_exists_or_is_tracked BSDmakefile; then
+                for existing in *[Mm]akefile; do
+                    case "$existing" in
+                        makefile|GNUmakefile|BSDmakefile) printf 'kept existing make entry point\n'; continue 2 ;;
+                    esac
+                done
+                if tracked GNUmakefile || tracked makefile || tracked BSDmakefile; then
                     printf 'kept existing make entry point\n'
                     continue
                 fi ;;
         esac
 
         if [ -d "$src" ] && [ -d "$dest" ] && [ ! -L "$dest" ] && is_project_directory "$dest"; then
-            copy_missing_templates "$src"
+            copy_templates "$src"
+        elif [ -f "$src" ] && [ -f "$dest" ] && [ ! -L "$dest" ]; then
+            refresh_starter "$src" "$dest"
         elif path_exists_or_is_tracked "$dest"; then
             printf 'kept %s\n' "$dest"
         elif [ -d "$src" ]; then
             mkdir -p -- "$dest"
-            copy_missing_templates "$src"
+            copy_templates "$src"
         else
-            copy_missing_file "$src" "$dest"
+            publish_starter "$src" "$dest"
         fi
     done
 )
@@ -130,17 +209,27 @@ main() {
         git init
     fi
 
+    git_dir=$(git rev-parse --absolute-git-dir)
+    starter_index=$git_dir/init-repo-starters
+    conflicts=$(mktemp "$git_dir/init-repo-conflicts.XXXXXXXX")
+    trap 'rm -f -- "$conflicts"' EXIT
+    trap 'exit 1' HUP INT TERM
     activate_hooks=no
     if can_activate_hooks; then activate_hooks=yes; fi
-    copy_missing_templates "$template_root"
-    if [ "$activate_hooks" = yes ]; then
-        if ! git config --get core.hooksPath >/dev/null; then
+    copy_templates "$template_root"
+    if [ "$activate_hooks" = yes ] && ! git config --get core.hooksPath >/dev/null; then
+        if can_activate_hooks && git diff --no-index --quiet -- "$template_root/.githooks" .githooks; then
             git config --local core.hooksPath .githooks
+        else
+            activate_hooks=no
         fi
+    fi
+    if [ "$activate_hooks" = yes ]; then
         printf 'using .githooks in this clone\n'
     else
         printf 'kept existing Git hook setup\n'
     fi
+    if [ -s "$conflicts" ]; then cat "$conflicts" >&2; return 1; fi
 }
 
 main "$@"

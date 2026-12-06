@@ -52,6 +52,40 @@ printf '\nLocal instructions\n' >> AGENTS.md
 cp AGENTS.md "$TMPDIR/expected"
 printf '\nNew starter instructions\n' >> share/init-repo/AGENTS.md
 printf 'New starter file\n' > share/init-repo/example.txt
+rm README.md
+git rm -q .gitignore
+before_index=$(git write-tree)
+
+revision=0
+for command in ./bin/init-repo ./bin/init-repo "$PREFIX/bin/init-repo"; do
+    revision=$((revision + 1))
+    printf '\nGuide revision %s\n' "$revision" >> share/init-repo/specifications/README.md
+    printf '%s\n' '#!/bin/sh' "echo $revision > .git/observed-hook" 'exit 1' > share/init-repo/.githooks/pre-commit
+    if [ "$command" = "$PREFIX/bin/init-repo" ]; then ./install.sh; fi
+    "$command"
+    cmp share/init-repo/specifications/README.md specifications/README.md
+    cmp share/init-repo/.githooks/pre-commit .githooks/pre-commit
+    cmp "$TMPDIR/expected" AGENTS.md
+    cmp share/init-repo/example.txt example.txt
+    if [ -e README.md ] || [ -e .gitignore ] || [ "$(git write-tree)" != "$before_index" ]; then
+        printf 'FAIL: refresh restored a pending deletion or changed the index\n' >&2
+        exit 1
+    fi
+    if git commit --allow-empty -qm 'test: invoke the refreshed hook'; then
+        printf 'FAIL: commit ran without the refreshed pre-commit hook\n' >&2
+        exit 1
+    fi
+    if [ "$(cat .git/observed-hook)" != "$revision" ]; then
+        printf 'FAIL: Git did not invoke hook revision %s\n' "$revision" >&2
+        exit 1
+    fi
+done
+
+rm specifications/README.md
+git rm -q -f .githooks/pre-commit
+before_index=$(git write-tree)
 ./bin/init-repo
-cmp "$TMPDIR/expected" AGENTS.md
-cmp share/init-repo/example.txt example.txt
+if [ -e specifications/README.md ] || [ -e .githooks/pre-commit ] || [ "$(git write-tree)" != "$before_index" ]; then
+    printf 'FAIL: refresh restored a shared file pending deletion or changed the index\n' >&2
+    exit 1
+fi

@@ -8,7 +8,7 @@ Use the [project specifications](specifications/) when implementing or reviewing
 
 ## Starter templates
 
-Edit the files distributed to new projects in `share/init-repo/`. When changing a shared Git hook or the specifications guide, copy the edited file to the corresponding path in this checkout. Keep instructions for maintaining the initializer here.
+Run `./bin/init-repo` in a fresh checkout. Edit the files distributed to new projects in `share/init-repo/`, then rerun `./bin/init-repo` to apply those edits to the checkout's starter copies. Keep instructions for maintaining the initializer here.
 
 ## Shell scripts
 
