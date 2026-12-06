@@ -78,7 +78,7 @@ main() {
         fi
     fi
 
-    download=$(mktemp -d)
+    download=$(mktemp -d "${TMPDIR:-/tmp}/init-repo.XXXXXXXX")
     trap 'rm -rf -- "$download"' EXIT
     trap 'exit 1' HUP INT TERM
     curl -fsSL https://github.com/mikezangus/init-repo/archive/refs/heads/master.tar.gz > "$download/package.tar.gz"

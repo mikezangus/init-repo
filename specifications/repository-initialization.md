@@ -32,6 +32,8 @@ If another process creates the destination while the initializer is copying a st
 
 ## Installing the command
 
+The installer stages the package download in the caller's temporary directory when `TMPDIR` is set to a nonempty directory path. It removes that download after success or a handled failure. [POSIX definition of TMPDIR](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap08.html) · [Download location and cleanup cases](../tests/install-archive.sh)
+
 The documented install command must report a failed download of either the installer or its package. An incomplete transfer, an empty command, or a package with a missing, empty, or non-executable starter hook must leave an existing installation usable. The initializer checks the installed hooks before creating any project files. [Install command](../README.md#install) · [Archive and download checks](../tests/install-archive.sh) · [Damaged hook cases](../tests/initialize.sh)
 
 If an installation already holds the staging directory, another installer must stop and identify it. After a forced stop, the saved templates must remain available for manual recovery. [Recovery instructions](../README.md#interrupted-installations) · [Interruption checks](../tests/install-interruption.sh)
