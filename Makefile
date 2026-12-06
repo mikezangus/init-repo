@@ -11,6 +11,7 @@
 
 .PHONY: \
 	check \
+	check-document-references \
 	check-local-links \
 	check-shell \
 	test
@@ -18,9 +19,13 @@
 .SUFFIXES:
 
 check: \
+	check-document-references \
 	check-local-links \
 	check-shell \
 	test
+
+check-document-references:
+	./share/init-repo/tests/check-document-references.sh
 
 check-local-links:
 	lychee --include-fragments=anchor-only --no-progress --offline \
@@ -32,10 +37,12 @@ check-shell:
 		bin/init-repo \
 		install.sh \
 		share/init-repo/.githooks/* \
+		share/init-repo/tests/*.sh \
 		tests/*.sh
 
 test:
 	./tests/commit-messages.sh
+	./tests/document-references.sh
 	./tests/initialize.sh
 	./tests/install-interruption.sh
 	./tests/merge-hooks.sh
