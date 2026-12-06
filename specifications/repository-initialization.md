@@ -1,5 +1,7 @@
 # Repository initialization
 
+The same install command, initializer, and Git hooks must work on macOS and Linux on x86-64 and ARM64, and inside Ubuntu on WSL 2 using its Linux filesystem. The acceptance suites exercise the same public commands in each environment. [Supported environments](../README.md#install) · [Platform tests](../.github/workflows/platforms.yml) · [Microsoft on WSL filesystems](https://learn.microsoft.com/en-us/windows/wsl/filesystems)
+
 ## Adding starter files
 
 At the root of an existing working tree, `init-repo` adds missing starter files. It preserves existing files and symlinks, including dangling links, and leaves staged and unstaged deletions intact. [Project preservation promise](https://github.com/mikezangus/init-repo/blob/f298aad5e8be4d097f53bf23f796e2db55d2e76e/README.md#initialize-a-project) · [Acceptance cases](../tests/initialize.sh)
@@ -28,7 +30,11 @@ Once initialization succeeds, running the same version again with unchanged inpu
 
 If copying a starter file fails, leave its destination available for a complete copy on retry. An incomplete file at that path would be preserved as existing project content. [File size limit and retry case](../tests/initialize.sh)
 
+If another process creates the destination while the initializer is copying a starter file, preserve that directory entry, including a dangling symlink. [POSIX link creation and existing entries](https://pubs.opengroup.org/onlinepubs/9799919799/functions/link.html) · [Concurrent file creation case](../tests/concurrent-file-creation.sh)
+
 ## Installing the command
+
+The installer stages the package download in the caller's temporary directory when `TMPDIR` is set to a nonempty directory path. It removes that download after success or a handled failure. [POSIX definition of TMPDIR](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap08.html) · [Download location and cleanup cases](../tests/install-archive.sh)
 
 The documented install command must report a failed download of either the installer or its package. An incomplete transfer, an empty command, or a package with a missing, empty, or non-executable starter hook must leave an existing installation usable. The initializer checks the installed hooks before creating any project files. [Install command](../README.md#install) · [Archive and download checks](../tests/install-archive.sh) · [Damaged hook cases](../tests/initialize.sh)
 

@@ -26,7 +26,8 @@ main() {
         fail 'installation archive includes project maintenance files'
     fi
 
-    mkdir transport client
+    TMPDIR="$scratch/download space"
+    mkdir transport client "$TMPDIR"
     cat > transport/curl <<'TRANSPORT'
 #!/bin/sh
 set -eu
@@ -36,6 +37,10 @@ for arg do
             cat -- "$TEST_INSTALLER"
             exit "$TEST_INSTALLER_STATUS" ;;
         https://github.com/mikezangus/init-repo/archive/refs/heads/master.tar.gz)
+            if [ -z "$(find "$TMPDIR" -type f -print)" ]; then
+                printf '%s\n' 'FAIL: package download did not create a file in TMPDIR' >&2
+                exit 1
+            fi
             cat -- "$TEST_ARCHIVE"
             exit "$TEST_DOWNLOAD_STATUS" ;;
     esac
