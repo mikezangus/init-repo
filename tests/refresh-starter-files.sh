@@ -6,6 +6,11 @@ fail() {
     exit 1
 }
 
+check_private_permissions() {
+    [ -n "$(find README.md -perm 0600 -print)" ] || fail 'expected mode 0600 on README.md'
+    [ -n "$(find .githooks/pre-commit -perm 0700 -print)" ] || fail 'expected mode 0700 on the pre-commit hook'
+}
+
 main() {
     if [ "${1-}" != --in-test-directory ]; then
         exec "$(dirname -- "$0")/support/run-in-test-directory.sh" "$0"
@@ -132,6 +137,19 @@ WORKFLOW
     if git config --get core.hooksPath; then fail 'activated the customized hook directory'; fi
     git commit --allow-empty -qm 'Plain subject'
     [ ! -e .git/local-hook-ran ] || fail 'Git ran the previously inactive hook'
+
+    cd "$scratch"
+    git init -q private
+    cd private
+    (umask 077 && "$init")
+    check_private_permissions
+    printf '\nPrivate project setup\n' >> "$starter/README.md"
+    printf '\nexit 0\n' >> "$starter/.githooks/pre-commit"
+    "$package/install.sh"
+    (umask 022 && "$init")
+    cmp "$starter/README.md" README.md
+    cmp "$starter/.githooks/pre-commit" .githooks/pre-commit
+    check_private_permissions
 
     cd "$scratch"
     git init -q interrupted

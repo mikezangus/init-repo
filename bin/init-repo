@@ -104,7 +104,24 @@ publish_starter() (
     trap 'rm -rf -- "$stage"' EXIT
     trap 'exit 1' HUP INT TERM
     staged=$stage/${2##*/}
+    if [ -n "${3-}" ]; then
+        cp -p -- "$2" "$staged"
+        [ -w "$staged" ] || fail "cannot refresh read-only file $2"
+        if [ -u "$staged" ] || [ -g "$staged" ]; then fail "cannot refresh set-ID file $2"; fi
+    fi
     cp -- "$1" "$staged"
+    if [ -n "${3-}" ]; then
+        if [ -x "$1" ] && [ ! -x "$staged" ]; then
+            for class in u g o; do
+                if [ -n "$(find "$staged" -prune -perm "-$class=r" -print)" ] &&
+                        [ -n "$(find "$1" -prune -perm "-$class=x" -print)" ]; then
+                    chmod "$class+x" "$staged"
+                fi
+            done
+        elif [ ! -x "$1" ] && [ -x "$staged" ]; then
+            chmod a-x "$staged"
+        fi
+    fi
     incoming=$(file_version "$staged")
     if [ -n "${3-}" ]; then
         if [ -L "$2" ] || [ ! -f "$2" ] || [ "$(file_version "$2")" != "$3" ] ||
