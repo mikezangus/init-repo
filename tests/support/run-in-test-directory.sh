@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-source_dir=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd -P)
+source_dir=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd -P)
 suite=$source_dir/tests/${1##*/}
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT

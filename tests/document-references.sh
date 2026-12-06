@@ -15,7 +15,7 @@ expect_missing_reference() {
 
 main() {
     if [ "${1-}" != --in-test-directory ]; then
-        exec "$(dirname -- "$0")/run-in-test-directory.sh" "$0"
+        exec "$(dirname -- "$0")/support/run-in-test-directory.sh" "$0"
     fi
     checker=$2/tests/check-document-references.sh
     readme_guide=https://google.github.io/styleguide/docguide/READMEs.html

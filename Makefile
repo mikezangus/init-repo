@@ -3,6 +3,7 @@
 # Rule syntax: https://www.gnu.org/software/make/manual/html_node/Rule-Syntax.html
 # Standard targets: https://www.gnu.org/software/make/manual/html_node/Standard-Targets.html
 # Suffix rules: https://www.gnu.org/software/make/manual/html_node/Suffix-Rules.html
+# Wildcards: https://www.gnu.org/software/make/manual/html_node/Wildcard-Function.html
 
 # Sort target rules and variable definitions alphabetically where order has no effect.
 # Write prerequisite lists with one prerequisite per line.
@@ -11,15 +12,15 @@ include share/init-repo/Makefile
 
 .SUFFIXES:
 
+TEST_SUITES := $(wildcard tests/*.sh)
+
 check: \
-	check-document-references \
 	check-local-links \
 	check-shell \
 	test
 
 .PHONY: check-document-references
-check-document-references:
-	./tests/check-document-references.sh
+check-document-references: tests/check-document-references.sh
 
 .PHONY: check-local-links
 check-local-links:
@@ -31,14 +32,12 @@ check-shell:
 		.githooks/* \
 		bin/init-repo \
 		install.sh \
-		tests/*.sh
+		tests/*.sh \
+		tests/support/*.sh
 
 .PHONY: test
-test:
-	./tests/commit-messages.sh
-	./tests/document-references.sh
-	./tests/initialize-checkout.sh
-	./tests/initialize.sh
-	./tests/install-archive.sh
-	./tests/install-interruption.sh
-	./tests/merge-hooks.sh
+test: $(TEST_SUITES)
+
+.PHONY: $(TEST_SUITES)
+$(TEST_SUITES):
+	./$@

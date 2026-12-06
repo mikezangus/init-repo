@@ -2,7 +2,7 @@
 set -eu
 
 if [ "${1-}" != --in-test-directory ]; then
-    exec "$(dirname -- "$0")/run-in-test-directory.sh" "$0"
+    exec "$(dirname -- "$0")/support/run-in-test-directory.sh" "$0"
 fi
 source_dir=$2
 

@@ -59,14 +59,14 @@ interrupt_install() (
 
 main() {
     if [ "${1-}" != --in-test-directory ]; then
-        exec "$(dirname -- "$0")/run-in-test-directory.sh" "$0"
+        exec "$(dirname -- "$0")/support/run-in-test-directory.sh" "$0"
     fi
     source_dir=$2
     REAL_MV=$(command -v mv)
     export REAL_MV
     wrapper_dir=$(pwd -P)/interruption
     mkdir "$wrapper_dir"
-    ln -s "$source_dir/tests/interrupt-after-move.sh" "$wrapper_dir/mv"
+    ln -s "$source_dir/tests/support/interrupt-after-move.sh" "$wrapper_dir/mv"
 
     for previous in first existing; do
         for publish in templates command; do
