@@ -15,6 +15,12 @@ path_exists_or_is_tracked() {
     [ -e "$1" ] || [ -L "$1" ] || tracked "$1"
 }
 
+has_tracked_root_readme() {
+    set -- ':(top,glob,icase)README' ':(top,glob,icase)README.*'
+    [ -n "$(git ls-files -- "$@")" ] ||
+        ! git diff --cached --quiet --no-renames --diff-filter=D -- "$@"
+}
+
 can_activate_hooks() {
     [ "$(git worktree list --porcelain | grep -c '^worktree ')" -eq 1 ] || return 1
 
@@ -52,7 +58,11 @@ copy_missing_templates() (
                         printf 'kept %s\n' "$existing"
                         continue 2
                     fi
-                done ;;
+                done
+                if has_tracked_root_readme; then
+                    printf 'skipped %s\n' "$dest"
+                    continue
+                fi ;;
             Makefile)
                 if path_exists_or_is_tracked GNUmakefile || path_exists_or_is_tracked makefile || path_exists_or_is_tracked BSDmakefile; then
                     printf 'kept existing make entry point\n'
